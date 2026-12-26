@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 6
-                  versionName "2.4"
+                  versionCode 7
+                  versionName "2.5"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -117,7 +117,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Master Duel AI Coach v2.4"
+                      android:text="Master Duel AI Coach v2.5"
                       android:textColor="#F0F6FC"
                       android:textSize="22sp"
                       android:textStyle="bold"
@@ -132,7 +132,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Gemini API Key (ใส่คีย์ใหม่ไว้ให้แล้ว):"
+                      android:text="Gemini API Key (วางคีย์ใหม่ในแอปโดยตรง):"
                       android:textColor="#94A3B8"
                       android:textSize="13sp" />
                   <EditText
@@ -445,7 +445,6 @@ jobs:
               private lateinit var etApiKey: EditText
               private lateinit var etModelName: EditText
               private lateinit var tvApiStatus: TextView
-              private val defaultApiKey = "AQ.Ab8RN6LuQoDqkfs1fxVIOSn_65a_abAjZ3vk5V2rV9v_Ol5LNQ"
               private val http = OkHttpClient.Builder()
                   .connectTimeout(15, TimeUnit.SECONDS)
                   .readTimeout(20, TimeUnit.SECONDS)
@@ -514,8 +513,7 @@ jobs:
                   tvApiStatus = findViewById(R.id.tvApiStatus)
 
                   val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
-                  val savedKey = prefs.getString("api_key", "")
-                  etApiKey.setText(if (savedKey.isNullOrBlank()) defaultApiKey else savedKey)
+                  etApiKey.setText(prefs.getString("api_key", ""))
                   etModelName.setText(prefs.getString("model_name", "gemini-2.5-flash"))
 
                   findViewById<Button>(R.id.btnConfirmApi).setOnClickListener {
@@ -721,7 +719,7 @@ jobs:
                       val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
                       getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
                       val notif = Notification.Builder(this, chId)
-                          .setContentTitle("Master Duel AI Coach v2.4 กำลังทำงาน")
+                          .setContentTitle("Master Duel AI Coach v2.5 กำลังทำงาน")
                           .setSmallIcon(android.R.drawable.ic_menu_view)
                           .build()
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -1012,5 +1010,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MasterDuel-AI-Coach-v2.4-APK
+          name: MasterDuel-AI-Coach-v2.5-APK
           path: app/build/outputs/apk/debug/app-debug.apk
