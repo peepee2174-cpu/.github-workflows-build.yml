@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 7
-                  versionName "2.5"
+                  versionCode 8
+                  versionName "3.0"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -86,7 +86,7 @@ jobs:
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
               <application
                   android:allowBackup="true"
-                  android:label="MD AI Coach"
+                  android:label="MD AI Coach v3"
                   android:theme="@style/Theme.Material3.Dark.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true">
                       <intent-filter>
@@ -117,7 +117,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Master Duel AI Coach v2.5"
+                      android:text="Master Duel AI Coach v3.0"
                       android:textColor="#F0F6FC"
                       android:textSize="22sp"
                       android:textStyle="bold"
@@ -125,14 +125,14 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="เชื่อมต่ออัตโนมัติ 4 โหมด • ไฮไลต์กดทะลุได้"
+                      android:text="Championship Edition • 4 โมดูล • UI 3 วินาทีรู้เรื่อง"
                       android:textColor="#38BDF8"
                       android:textSize="13sp"
                       android:layout_marginBottom="16dp" />
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Gemini API Key (วางคีย์ใหม่ในแอปโดยตรง):"
+                      android:text="Gemini API Key (วางคีย์ในแอปโดยตรง):"
                       android:textColor="#94A3B8"
                       android:textSize="13sp" />
                   <EditText
@@ -150,14 +150,14 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="ชื่อโมเดล AI (ค่าเริ่มต้น gemini-2.5-flash):"
+                      android:text="ชื่อโมเดล AI (ค่าเริ่มต้น gemini-3.5-flash-lite):"
                       android:textColor="#94A3B8"
                       android:textSize="13sp" />
                   <EditText
                       android:id="@+id/etModelName"
                       android:layout_width="match_parent"
                       android:layout_height="46dp"
-                      android:text="gemini-2.5-flash"
+                      android:text="gemini-3.5-flash-lite"
                       android:textColor="#FFFFFF"
                       android:textColorHint="#64748B"
                       android:background="#151C28"
@@ -209,7 +209,7 @@ jobs:
                   <TextView
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
-                      android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู"
+                      android:text="คู่มือสี 3 วินาทีรู้เรื่อง (แตะทะลุกรอบแสงได้):\n• สีเขียว = เดินเกม / ลงการ์ดนี้เลย\n• สีแดง = กดขัด (Hand Trap / Negate)\n• สีเหลือง = ระวังกับดัก / ใช้ล่อ Negate"
                       android:textColor="#94A3B8"
                       android:textSize="13sp"
                       android:lineSpacingExtra="4dp"
@@ -224,10 +224,11 @@ jobs:
               android:layout_width="wrap_content"
               android:layout_height="wrap_content"
               android:orientation="vertical">
+
               <Button
                   android:id="@+id/btnBubble"
-                  android:layout_width="52dp"
-                  android:layout_height="52dp"
+                  android:layout_width="50dp"
+                  android:layout_height="50dp"
                   android:text="AI"
                   android:textSize="14sp"
                   android:textStyle="bold"
@@ -235,92 +236,193 @@ jobs:
                   android:textColor="#FFFFFF"
                   android:visibility="gone"
                   android:padding="0dp" />
+
               <LinearLayout
                   android:id="@+id/panelExpanded"
-                  android:layout_width="320dp"
+                  android:layout_width="310dp"
                   android:layout_height="wrap_content"
                   android:orientation="vertical"
-                  android:background="#E60B0E14"
+                  android:background="#EE0B0E14"
                   android:padding="10dp">
+
+                  <!-- ZONE 1 (10%): Opponent Deck + Threat + Controls -->
                   <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
                       android:orientation="horizontal"
-                      android:gravity="center_vertical">
+                      android:gravity="center_vertical"
+                      android:layout_marginBottom="6dp">
                       <TextView
                           android:id="@+id/tvHeader"
                           android:layout_width="0dp"
                           android:layout_height="wrap_content"
                           android:layout_weight="1"
-                          android:text="MD Coach"
+                          android:text="MD v3 • รอสแกน"
                           android:textColor="#38BDF8"
                           android:textStyle="bold"
-                          android:textSize="13sp" />
+                          android:textSize="12sp"
+                          android:maxLines="1"
+                          android:ellipsize="end" />
                       <Button
                           android:id="@+id/btnScan"
                           android:layout_width="wrap_content"
-                          android:layout_height="32dp"
+                          android:layout_height="28dp"
                           android:text="สแกน"
-                          android:textSize="11sp"
+                          android:textSize="10sp"
                           android:backgroundTint="#10B981"
                           android:textColor="#FFFFFF"
                           android:minWidth="0dp"
-                          android:paddingHorizontal="8dp" />
+                          android:paddingHorizontal="7dp"
+                          android:paddingVertical="0dp" />
                       <Button
                           android:id="@+id/btnAuto"
                           android:layout_width="wrap_content"
-                          android:layout_height="32dp"
+                          android:layout_height="28dp"
                           android:text="ออโต้"
-                          android:textSize="11sp"
+                          android:textSize="10sp"
                           android:backgroundTint="#2563EB"
                           android:textColor="#FFFFFF"
                           android:minWidth="0dp"
-                          android:layout_marginStart="4dp"
-                          android:paddingHorizontal="8dp" />
+                          android:layout_marginStart="3dp"
+                          android:paddingHorizontal="6dp"
+                          android:paddingVertical="0dp" />
                       <Button
-                          android:id="@+id/btnClear"
-                          android:layout_width="wrap_content"
-                          android:layout_height="32dp"
-                          android:text="ล้าง"
-                          android:textSize="11sp"
-                          android:backgroundTint="#475569"
+                          android:id="@+id/btnOpacity"
+                          android:layout_width="26dp"
+                          android:layout_height="28dp"
+                          android:text="◐"
+                          android:textSize="12sp"
+                          android:backgroundTint="#334155"
                           android:textColor="#FFFFFF"
-                          android:minWidth="0dp"
-                          android:layout_marginStart="4dp"
-                          android:paddingHorizontal="7dp" />
+                          android:layout_marginStart="3dp"
+                          android:padding="0dp" />
                       <Button
                           android:id="@+id/btnMin"
-                          android:layout_width="30dp"
-                          android:layout_height="32dp"
+                          android:layout_width="26dp"
+                          android:layout_height="28dp"
                           android:text="-"
                           android:textSize="12sp"
                           android:backgroundTint="#334155"
                           android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
+                          android:layout_marginStart="3dp"
                           android:padding="0dp" />
                       <Button
                           android:id="@+id/btnClose"
-                          android:layout_width="30dp"
-                          android:layout_height="32dp"
+                          android:layout_width="26dp"
+                          android:layout_height="28dp"
                           android:text="X"
-                          android:textSize="11sp"
+                          android:textSize="10sp"
                           android:backgroundTint="#EF4444"
                           android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
+                          android:layout_marginStart="3dp"
                           android:padding="0dp" />
                   </LinearLayout>
-                  <ScrollView
-                      android:id="@+id/scrollResult"
+
+                  <!-- ZONE 2 (60%): Single Action Card -->
+                  <LinearLayout
+                      android:id="@+id/boxAction"
                       android:layout_width="match_parent"
-                      android:layout_height="175dp"
-                      android:layout_marginTop="6dp">
-                      <TextView
-                          android:id="@+id/tvResult"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:background="#151C28"
+                      android:padding="10dp"
+                      android:layout_marginBottom="6dp">
+                      <LinearLayout
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'สแกน' เพื่อแปลและขึ้นกรอบแสงแนะนำ (กดทะลุได้เลย)"
-                          android:textColor="#F0F6FC"
-                          android:textSize="12sp"
+                          android:orientation="horizontal"
+                          android:gravity="center_vertical"
+                          android:layout_marginBottom="4dp">
+                          <TextView
+                              android:id="@+id/tvActionBadge"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="พร้อมใช้งาน"
+                              android:textColor="#FFFFFF"
+                              android:background="#10B981"
+                              android:textSize="10sp"
+                              android:textStyle="bold"
+                              android:paddingHorizontal="6dp"
+                              android:paddingVertical="2dp" />
+                          <TextView
+                              android:id="@+id/tvLethalWin"
+                              android:layout_width="0dp"
+                              android:layout_height="wrap_content"
+                              android:layout_weight="1"
+                              android:gravity="end"
+                              android:text="โอกาสชนะ: --%"
+                              android:textColor="#94A3B8"
+                              android:textSize="11sp" />
+                      </LinearLayout>
+                      <TextView
+                          android:id="@+id/tvActionTitle"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="เข้าเกมแล้วกด 'สแกน'"
+                          android:textColor="#F8FAFC"
+                          android:textSize="14sp"
+                          android:textStyle="bold"
+                          android:layout_marginBottom="2dp" />
+                      <TextView
+                          android:id="@+id/tvActionReason"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="วิเคราะห์คอมโบ จุดขัด และคำนวณ Lethal อัตโนมัติ"
+                          android:textColor="#CBD5E1"
+                          android:textSize="11sp" />
+                  </LinearLayout>
+
+                  <!-- ZONE 3 (30%): Step-by-Step Interactive Combo Checklist -->
+                  <LinearLayout
+                      android:id="@+id/llStepsContainer"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="vertical"
+                      android:layout_marginBottom="4dp" />
+
+                  <!-- Footer: Expand Details + Clear Highlights -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+                      <Button
+                          android:id="@+id/btnToggleDetails"
+                          android:layout_width="0dp"
+                          android:layout_height="28dp"
+                          android:layout_weight="1"
+                          android:text="▼ คำแปลเต็ม / จุดขัด / Side"
+                          android:textSize="10sp"
+                          android:backgroundTint="#1E293B"
+                          android:textColor="#94A3B8"
+                          android:padding="0dp" />
+                      <Button
+                          android:id="@+id/btnClear"
+                          android:layout_width="wrap_content"
+                          android:layout_height="28dp"
+                          android:text="ล้างแสง"
+                          android:textSize="10sp"
+                          android:backgroundTint="#475569"
+                          android:textColor="#FFFFFF"
+                          android:minWidth="0dp"
+                          android:layout_marginStart="4dp"
+                          android:paddingHorizontal="8dp"
+                          android:paddingVertical="0dp" />
+                  </LinearLayout>
+
+                  <ScrollView
+                      android:id="@+id/scrollDetails"
+                      android:layout_width="match_parent"
+                      android:layout_height="120dp"
+                      android:layout_marginTop="6dp"
+                      android:visibility="gone">
+                      <TextView
+                          android:id="@+id/tvDetails"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="ยังไม่มีข้อมูลเพิ่มเติม"
+                          android:textColor="#CBD5E1"
+                          android:textSize="11sp"
                           android:lineSpacingExtra="3dp" />
                   </ScrollView>
               </LinearLayout>
@@ -361,7 +463,7 @@ jobs:
               }
               private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                   color = Color.WHITE
-                  textSize = 30f
+                  textSize = 28f
                   isFakeBoldText = true
               }
 
@@ -403,7 +505,7 @@ jobs:
 
                       if (item.label.isNotBlank()) {
                           val tw = textPaint.measureText(item.label)
-                          val bgRect = RectF(left, (top - 42f).coerceAtLeast(8f), left + tw + 20f, (top - 4f).coerceAtLeast(46f))
+                          val bgRect = RectF(left, (top - 40f).coerceAtLeast(8f), left + tw + 20f, (top - 4f).coerceAtLeast(44f))
                           labelBgPaint.color = baseColor
                           labelBgPaint.alpha = 230
                           canvas.drawRoundRect(bgRect, 8f, 8f, labelBgPaint)
@@ -445,6 +547,7 @@ jobs:
               private lateinit var etApiKey: EditText
               private lateinit var etModelName: EditText
               private lateinit var tvApiStatus: TextView
+              private val defaultModel = "gemini-3.5-flash-lite"
               private val http = OkHttpClient.Builder()
                   .connectTimeout(15, TimeUnit.SECONDS)
                   .readTimeout(20, TimeUnit.SECONDS)
@@ -484,7 +587,7 @@ jobs:
                   if (res.resultCode == Activity.RESULT_OK && res.data != null) {
                       val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
                       val key = etApiKey.text.toString().trim()
-                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      val model = etModelName.text.toString().trim().ifEmpty { defaultModel }
                       val apiMode = prefs.getString("api_mode", "studio_header") ?: "studio_header"
                       prefs.edit()
                           .putString("api_key", key)
@@ -499,7 +602,7 @@ jobs:
                           putExtra("apiMode", apiMode)
                       }
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
-                      Toast.makeText(this, "เปิดปุ่มลอยแล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(this, "เปิดปุ่มลอย v3.0 แล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
                   } else {
                       Toast.makeText(this, "กรุณาเลือก 'แชร์ทั้งหน้าจอ' เพื่อใช้งานครับ", Toast.LENGTH_SHORT).show()
                   }
@@ -514,11 +617,12 @@ jobs:
 
                   val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
                   etApiKey.setText(prefs.getString("api_key", ""))
-                  etModelName.setText(prefs.getString("model_name", "gemini-2.5-flash"))
+                  val savedModel = prefs.getString("model_name", defaultModel)
+                  etModelName.setText(if (savedModel.isNullOrBlank() || savedModel == "gemini-2.5-flash") defaultModel else savedModel)
 
                   findViewById<Button>(R.id.btnConfirmApi).setOnClickListener {
                       val key = etApiKey.text.toString().trim()
-                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      val model = etModelName.text.toString().trim().ifEmpty { defaultModel }
                       if (key.isEmpty()) {
                           tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
                           tvApiStatus.text = "กรุณาวาง API Key ก่อนกดยืนยันครับ"
@@ -617,6 +721,8 @@ jobs:
           import android.content.pm.ServiceInfo
           import android.content.res.ColorStateList
           import android.graphics.Bitmap
+          import android.graphics.Color
+          import android.graphics.Paint
           import android.graphics.PixelFormat
           import android.hardware.display.DisplayManager
           import android.hardware.display.VirtualDisplay
@@ -636,7 +742,9 @@ jobs:
           import android.view.View
           import android.view.WindowManager
           import android.widget.Button
+          import android.widget.CheckBox
           import android.widget.LinearLayout
+          import android.widget.ScrollView
           import android.widget.TextView
           import okhttp3.MediaType.Companion.toMediaType
           import okhttp3.OkHttpClient
@@ -659,10 +767,11 @@ jobs:
               private var bgThread: HandlerThread? = null
               private var bgHandler: Handler? = null
               private var apiKey = ""
-              private var modelName = "gemini-2.5-flash"
+              private var modelName = "gemini-3.5-flash-lite"
               private var apiMode = "studio_header"
               private var isAuto = false
               private var isBusy = false
+              private var opacityLevel = 0
               private var lastFrameTime = 0L
               @Volatile private var latestJpeg: ByteArray? = null
               private val mainHandler = Handler(Looper.getMainLooper())
@@ -676,7 +785,7 @@ jobs:
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                   startFgNotif()
                   apiKey = intent?.getStringExtra("apiKey") ?: ""
-                  modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-2.5-flash" } ?: "gemini-2.5-flash"
+                  modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-3.5-flash-lite" } ?: "gemini-3.5-flash-lite"
                   apiMode = intent?.getStringExtra("apiMode")?.ifBlank { "studio_header" } ?: "studio_header"
                   val code = intent?.getIntExtra("resultCode", 0) ?: 0
                   val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -719,7 +828,7 @@ jobs:
                       val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
                       getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
                       val notif = Notification.Builder(this, chId)
-                          .setContentTitle("Master Duel AI Coach v2.5 กำลังทำงาน")
+                          .setContentTitle("Master Duel AI Coach v3.0 กำลังทำงาน")
                           .setSmallIcon(android.R.drawable.ic_menu_view)
                           .build()
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -804,15 +913,17 @@ jobs:
                       overlayType,
                       WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                       PixelFormat.TRANSLUCENT
-                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 90 }
+                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 20; y = 80 }
 
-                  val tvResult = overlayView!!.findViewById<TextView>(R.id.tvResult)
                   val tvHeader = overlayView!!.findViewById<TextView>(R.id.tvHeader)
                   val panelExpanded = overlayView!!.findViewById<LinearLayout>(R.id.panelExpanded)
                   val btnBubble = overlayView!!.findViewById<Button>(R.id.btnBubble)
                   val btnAuto = overlayView!!.findViewById<Button>(R.id.btnAuto)
+                  val btnOpacity = overlayView!!.findViewById<Button>(R.id.btnOpacity)
                   val btnClear = overlayView!!.findViewById<Button>(R.id.btnClear)
                   val btnMin = overlayView!!.findViewById<Button>(R.id.btnMin)
+                  val btnToggleDetails = overlayView!!.findViewById<Button>(R.id.btnToggleDetails)
+                  val scrollDetails = overlayView!!.findViewById<ScrollView>(R.id.scrollDetails)
 
                   var ix = 0; var iy = 0; var tx = 0f; var ty = 0f
                   tvHeader.setOnTouchListener { _, e ->
@@ -847,11 +958,30 @@ jobs:
                               if (!moved) {
                                   btnBubble.visibility = View.GONE
                                   panelExpanded.visibility = View.VISIBLE
-                                  analyzeNow(tvResult)
+                                  analyzeNow()
                               }
                               true
                           }
                           else -> false
+                      }
+                  }
+
+                  btnOpacity.setOnClickListener {
+                      opacityLevel = (opacityLevel + 1) % 3
+                      panelExpanded.alpha = when (opacityLevel) {
+                          1 -> 0.72f
+                          2 -> 0.45f
+                          else -> 1.0f
+                      }
+                  }
+
+                  btnToggleDetails.setOnClickListener {
+                      if (scrollDetails.visibility == View.GONE) {
+                          scrollDetails.visibility = View.VISIBLE
+                          btnToggleDetails.text = "▲ ซ่อนคำแปลเต็ม / จุดขัด / Side"
+                      } else {
+                          scrollDetails.visibility = View.GONE
+                          btnToggleDetails.text = "▼ คำแปลเต็ม / จุดขัด / Side"
                       }
                   }
 
@@ -865,13 +995,13 @@ jobs:
                   }
 
                   overlayView!!.findViewById<Button>(R.id.btnScan).setOnClickListener {
-                      analyzeNow(tvResult)
+                      analyzeNow()
                   }
 
                   val autoRunner = object : Runnable {
                       override fun run() {
                           if (!isAuto) return
-                          analyzeNow(tvResult)
+                          analyzeNow()
                           mainHandler.postDelayed(this, 6000)
                       }
                   }
@@ -893,31 +1023,55 @@ jobs:
                   wm.addView(overlayView, params)
               }
 
-              private fun analyzeNow(tvResult: TextView) {
+              private fun analyzeNow() {
                   if (isBusy) return
+                  val v = overlayView ?: return
+                  val tvHeader = v.findViewById<TextView>(R.id.tvHeader)
+                  val tvActionBadge = v.findViewById<TextView>(R.id.tvActionBadge)
+                  val tvLethalWin = v.findViewById<TextView>(R.id.tvLethalWin)
+                  val tvActionTitle = v.findViewById<TextView>(R.id.tvActionTitle)
+                  val tvActionReason = v.findViewById<TextView>(R.id.tvActionReason)
+                  val llSteps = v.findViewById<LinearLayout>(R.id.llStepsContainer)
+                  val tvDetails = v.findViewById<TextView>(R.id.tvDetails)
+
                   val bytes = latestJpeg
                   if (bytes == null) {
-                      tvResult.text = "กำลังรอภาพหน้าจอ... ลองแตะเกม 1 ครั้งแล้วกดสแกนใหม่ครับ"
+                      tvActionTitle.text = "กำลังรอภาพหน้าจอ..."
+                      tvActionReason.text = "แตะหน้าจอเกม 1 ครั้งแล้วกด 'สแกน' ใหม่ครับ"
                       return
                   }
                   isBusy = true
-                  tvResult.text = "กำลังวิเคราะห์และระบุตำแหน่งการ์ด..."
+                  tvActionBadge.text = "กำลังคิด..."
+                  tvActionBadge.setBackgroundColor(Color.parseColor("#3B82F6"))
+                  tvActionTitle.text = "วิเคราะห์ 4 โมดูลระดับแชมป์..."
+
                   thread {
                       try {
                           val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
                           val prompt = """
-                              คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับ Master 1
-                              วิเคราะห์ภาพหน้าจอนี้และตอบกลับเป็น JSON เท่านั้นตามรูปแบบนี้:
+                              คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับแชมป์โลก (4 โมดูล: Combo/Probability, Chokepoint/Hand Trap, Board Breaker/Lethal 8000, Side-Decking)
+                              วิเคราะห์ภาพหน้าจอนี้และตอบกลับเป็น JSON เท่านั้นตามโครงสร้างนี้ (ภาษาไทยกระชับ 3 วินาทีรู้เรื่อง):
                               {
-                                "summary": "1. [แปลการ์ด] แปลเอฟเฟกต์การ์ดที่เปิดอยู่ (ถ้ามี)\n2. [ขัดไหม/อันตราย] คะแนน 1-10 + ใบควรขัด\n3. [คาดการณ์ & แผนเล่น] คู่แข่งเล่นเด็คอะไร ควรเล่นยังไงต่อ\n4. [โอกาสชนะ] XX%",
+                                "deck_threat": "ชื่อเด็คคู่แข่ง • อันตราย X/10",
+                                "action_color": "green",
+                                "action_badge": "เดินเกม",
+                                "action_title": "ชื่อการ์ด + คำสั่งสั้นๆ ที่ต้องทำทันที",
+                                "action_reason": "เหตุผลสั้นๆ 1 บรรทัด",
+                                "lethal_win": "Lethal: มี/ไม่มี • โอกาสชนะ XX%",
+                                "steps": [
+                                  "Step 1: ...",
+                                  "Step 2: ...",
+                                  "Step 3: ..."
+                                ],
+                                "details": "• [แปลการ์ด] ...\n• [จุดขัด Hand Trap] ...\n• [ล่อ Negate / Lethal] ...\n• [Side-Deck แนะนำ] ...",
                                 "highlights": [
-                                  {"box": [ymin, xmin, ymax, xmax], "color": "green", "label": "แนะนำลง"}
+                                  {"box": [ymin, xmin, ymax, xmax], "color": "green", "label": "ลงใบนี้"}
                                 ]
                               }
-                              กติกา highlights:
-                              - พิกัด box คือ [ymin, xmin, ymax, xmax] สเกล 0 ถึง 1000
-                              - color ใช้ "green" (การ์ดแนะนำให้ลง/กด), "red" (การ์ดอันตราย/ควรขัด), "yellow" (จุดที่ควรจับตาดู)
-                              - ใส่ได้ 0 ถึง 3 จุดที่สำคัญที่สุดบนหน้าจอเกม
+                              กติกา:
+                              - action_color ใช้ "green" (เดินเกม), "red" (กดขัด/Hand Trap), "yellow" (ระวัง/ล่อ Negate)
+                              - steps ใส่ 2-3 ขั้นตอนสั้นๆ ที่กดติ๊กตามได้จริง
+                              - highlights พิกัด [ymin, xmin, ymax, xmax] สเกล 0-1000 ใส่ 0-3 จุดสำคัญ
                           """.trimIndent()
 
                           val payload = JSONObject()
@@ -936,7 +1090,12 @@ jobs:
                           http.newCall(req).execute().use { resp ->
                               val body = resp.body?.string() ?: ""
                               if (!resp.isSuccessful) {
-                                  mainHandler.post { tvResult.text = "API Error (${resp.code}) [$modelName / $apiMode]" }
+                                  mainHandler.post {
+                                      tvActionBadge.text = "Error ${resp.code}"
+                                      tvActionBadge.setBackgroundColor(Color.parseColor("#EF4444"))
+                                      tvActionTitle.text = "เชื่อมต่อ API ไม่สำเร็จ"
+                                      tvActionReason.text = "$modelName / $apiMode"
+                                  }
                                   return@thread
                               }
                               val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
@@ -946,9 +1105,24 @@ jobs:
 
                               try {
                                   val parsed = JSONObject(cleaned)
-                                  val summary = parsed.optString("summary", cleaned)
-                                  val hlArr = parsed.optJSONArray("highlights")
+                                  val deckThreat = parsed.optString("deck_threat", "MD Coach v3")
+                                  val actionColor = parsed.optString("action_color", "green").lowercase()
+                                  val actionBadge = parsed.optString("action_badge", "แนะนำ")
+                                  val actionTitle = parsed.optString("action_title", "ดูรายละเอียดด้านล่าง")
+                                  val actionReason = parsed.optString("action_reason", "")
+                                  val lethalWin = parsed.optString("lethal_win", "")
+                                  val details = parsed.optString("details", cleaned)
+
+                                  val stepsList = mutableListOf<String>()
+                                  val stepsArr = parsed.optJSONArray("steps")
+                                  if (stepsArr != null) {
+                                      for (i in 0 until stepsArr.length()) {
+                                          stepsList.add(stepsArr.getString(i))
+                                      }
+                                  }
+
                                   val hlList = mutableListOf<CardHighlight>()
+                                  val hlArr = parsed.optJSONArray("highlights")
                                   if (hlArr != null) {
                                       for (i in 0 until hlArr.length()) {
                                           val obj = hlArr.getJSONObject(i)
@@ -965,16 +1139,56 @@ jobs:
                                           }
                                       }
                                   }
+
                                   mainHandler.post {
-                                      tvResult.text = summary.trim()
+                                      tvHeader.text = deckThreat
+                                      val badgeHex = when (actionColor) {
+                                          "red" -> "#EF4444"
+                                          "yellow" -> "#F59E0B"
+                                          else -> "#10B981"
+                                      }
+                                      tvActionBadge.text = actionBadge
+                                      tvActionBadge.setBackgroundColor(Color.parseColor(badgeHex))
+                                      tvActionTitle.text = actionTitle
+                                      tvActionReason.text = actionReason
+                                      tvLethalWin.text = lethalWin
+                                      tvDetails.text = details
+
+                                      llSteps.removeAllViews()
+                                      for (stepText in stepsList) {
+                                          val cb = CheckBox(this@OverlayCoachService).apply {
+                                              text = stepText
+                                              setTextColor(Color.parseColor("#E2E8F0"))
+                                              textSize = 11.5f
+                                              buttonTintList = ColorStateList.valueOf(Color.parseColor(badgeHex))
+                                              setOnCheckedChangeListener { _, checked ->
+                                                  paintFlags = if (checked) {
+                                                      paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+                                                  } else {
+                                                      paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+                                                  }
+                                                  alpha = if (checked) 0.5f else 1.0f
+                                              }
+                                          }
+                                          llSteps.addView(cb)
+                                      }
                                       highlightView?.setHighlights(hlList)
                                   }
                               } catch (_: Exception) {
-                                  mainHandler.post { tvResult.text = cleaned }
+                                  mainHandler.post {
+                                      tvActionTitle.text = "ผลวิเคราะห์"
+                                      tvActionReason.text = cleaned.take(120)
+                                      tvDetails.text = cleaned
+                                  }
                               }
                           }
                       } catch (e: Exception) {
-                          mainHandler.post { tvResult.text = "Error: ${e.message}" }
+                          mainHandler.post {
+                              tvActionBadge.text = "Error"
+                              tvActionBadge.setBackgroundColor(Color.parseColor("#EF4444"))
+                              tvActionTitle.text = "เกิดข้อผิดพลาด"
+                              tvActionReason.text = e.message ?: "Unknown error"
+                          }
                       } finally {
                           isBusy = false
                       }
@@ -1010,5 +1224,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MasterDuel-AI-Coach-v2.5-APK
+          name: MasterDuel-AI-Coach-v3.0-APK
           path: app/build/outputs/apk/debug/app-debug.apk
