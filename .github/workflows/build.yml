@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 2
-                  versionName "2.0"
+                  versionCode 3
+                  versionName "2.1"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -105,78 +105,122 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
               android:layout_width="match_parent"
               android:layout_height="match_parent"
-              android:orientation="vertical"
-              android:padding="20dp"
               android:background="#0B0E14">
-              <TextView
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:text="Master Duel AI Coach v2"
-                  android:textColor="#F0F6FC"
-                  android:textSize="22sp"
-                  android:textStyle="bold"
-                  android:layout_marginBottom="4dp" />
-              <TextView
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:text="ไฮไลต์แสงตรงการ์ด (กดทะลุได้) • แปล • คาดการณ์"
-                  android:textColor="#38BDF8"
-                  android:textSize="13sp"
-                  android:layout_marginBottom="18dp" />
-              <TextView
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:text="Gemini API Key:"
-                  android:textColor="#94A3B8"
-                  android:textSize="13sp" />
-              <EditText
-                  android:id="@+id/etApiKey"
-                  android:layout_width="match_parent"
-                  android:layout_height="48dp"
-                  android:hint="วาง Gemini API Key ที่นี่..."
-                  android:textColor="#FFFFFF"
-                  android:textColorHint="#64748B"
-                  android:background="#151C28"
-                  android:padding="12dp"
-                  android:inputType="textPassword"
-                  android:layout_marginTop="6dp"
-                  android:layout_marginBottom="16dp" />
-              <Button
-                  android:id="@+id/btnGrantOverlay"
-                  android:layout_width="match_parent"
-                  android:layout_height="48dp"
-                  android:text="1. อนุญาตแสดงทับแอปอื่น (Overlay)"
-                  android:backgroundTint="#2563EB"
-                  android:textColor="#FFFFFF"
-                  android:layout_marginBottom="10dp" />
-              <Button
-                  android:id="@+id/btnStartCoach"
-                  android:layout_width="match_parent"
-                  android:layout_height="52dp"
-                  android:text="2. เปิดปุ่มลอย + แชร์ทั้งหน้าจอ"
-                  android:backgroundTint="#10B981"
-                  android:textColor="#FFFFFF"
-                  android:textStyle="bold"
-                  android:layout_marginBottom="10dp" />
-              <Button
-                  android:id="@+id/btnStopCoach"
-                  android:layout_width="match_parent"
-                  android:layout_height="48dp"
-                  android:text="ปิดปุ่มลอย"
-                  android:backgroundTint="#EF4444"
-                  android:textColor="#FFFFFF" />
-              <TextView
+              <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู"
-                  android:textColor="#94A3B8"
-                  android:textSize="13sp"
-                  android:lineSpacingExtra="4dp"
-                  android:layout_marginTop="18dp" />
-          </LinearLayout>
+                  android:orientation="vertical"
+                  android:padding="20dp">
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Master Duel AI Coach v2.1"
+                      android:textColor="#F0F6FC"
+                      android:textSize="22sp"
+                      android:textStyle="bold"
+                      android:layout_marginBottom="4dp" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="ไฮไลต์แสงตรงการ์ด (กดทะลุได้) • แปล • คาดการณ์"
+                      android:textColor="#38BDF8"
+                      android:textSize="13sp"
+                      android:layout_marginBottom="16dp" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Gemini API Key:"
+                      android:textColor="#94A3B8"
+                      android:textSize="13sp" />
+                  <EditText
+                      android:id="@+id/etApiKey"
+                      android:layout_width="match_parent"
+                      android:layout_height="48dp"
+                      android:hint="วาง Gemini API Key ที่นี่..."
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#64748B"
+                      android:background="#151C28"
+                      android:padding="12dp"
+                      android:inputType="textPassword"
+                      android:layout_marginTop="6dp"
+                      android:layout_marginBottom="12dp" />
+
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="ชื่อโมเดล AI (ค่าเริ่มต้น gemini-2.5-flash):"
+                      android:textColor="#94A3B8"
+                      android:textSize="13sp" />
+                  <EditText
+                      android:id="@+id/etModelName"
+                      android:layout_width="match_parent"
+                      android:layout_height="46dp"
+                      android:text="gemini-2.5-flash"
+                      android:textColor="#FFFFFF"
+                      android:textColorHint="#64748B"
+                      android:background="#151C28"
+                      android:padding="12dp"
+                      android:inputType="text"
+                      android:layout_marginTop="6dp"
+                      android:layout_marginBottom="10dp" />
+
+                  <Button
+                      android:id="@+id/btnConfirmApi"
+                      android:layout_width="match_parent"
+                      android:layout_height="48dp"
+                      android:text="ยืนยันและทดสอบ API"
+                      android:backgroundTint="#0EA5E9"
+                      android:textColor="#FFFFFF"
+                      android:textStyle="bold"
+                      android:layout_marginBottom="6dp" />
+
+                  <TextView
+                      android:id="@+id/tvApiStatus"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:text="สถานะ: รอกดยืนยัน API"
+                      android:textColor="#94A3B8"
+                      android:textSize="13sp"
+                      android:layout_marginBottom="16dp" />
+
+                  <Button
+                      android:id="@+id/btnGrantOverlay"
+                      android:layout_width="match_parent"
+                      android:layout_height="48dp"
+                      android:text="1. อนุญาตแสดงทับแอปอื่น (Overlay)"
+                      android:backgroundTint="#2563EB"
+                      android:textColor="#FFFFFF"
+                      android:layout_marginBottom="10dp" />
+                  <Button
+                      android:id="@+id/btnStartCoach"
+                      android:layout_width="match_parent"
+                      android:layout_height="52dp"
+                      android:text="2. เปิดปุ่มลอย + แชร์ทั้งหน้าจอ"
+                      android:backgroundTint="#10B981"
+                      android:textColor="#FFFFFF"
+                      android:textStyle="bold"
+                      android:layout_marginBottom="10dp" />
+                  <Button
+                      android:id="@+id/btnStopCoach"
+                      android:layout_width="match_parent"
+                      android:layout_height="48dp"
+                      android:text="ปิดปุ่มลอย"
+                      android:backgroundTint="#EF4444"
+                      android:textColor="#FFFFFF" />
+                  <TextView
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู"
+                      android:textColor="#94A3B8"
+                      android:textSize="13sp"
+                      android:lineSpacingExtra="4dp"
+                      android:layout_marginTop="18dp" />
+              </LinearLayout>
+          </ScrollView>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/overlay_coach.xml
@@ -383,6 +427,7 @@ jobs:
           import android.app.Activity
           import android.content.Context
           import android.content.Intent
+          import android.graphics.Color
           import android.media.projection.MediaProjectionManager
           import android.net.Uri
           import android.os.Build
@@ -390,24 +435,43 @@ jobs:
           import android.provider.Settings
           import android.widget.Button
           import android.widget.EditText
+          import android.widget.TextView
           import android.widget.Toast
           import androidx.activity.result.contract.ActivityResultContracts
           import androidx.appcompat.app.AppCompatActivity
+          import okhttp3.MediaType.Companion.toMediaType
+          import okhttp3.OkHttpClient
+          import okhttp3.Request
+          import okhttp3.RequestBody.Companion.toRequestBody
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.util.concurrent.TimeUnit
+          import kotlin.concurrent.thread
 
           class MainActivity : AppCompatActivity() {
               private lateinit var etApiKey: EditText
+              private lateinit var etModelName: EditText
+              private lateinit var tvApiStatus: TextView
+              private val http = OkHttpClient.Builder()
+                  .connectTimeout(15, TimeUnit.SECONDS)
+                  .readTimeout(20, TimeUnit.SECONDS)
+                  .build()
 
               private val projectionLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
               ) { res ->
                   if (res.resultCode == Activity.RESULT_OK && res.data != null) {
                       val key = etApiKey.text.toString().trim()
-                      getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
-                          .edit().putString("api_key", key).apply()
+                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      getSharedPreferences("md_prefs", Context.MODE_PRIVATE).edit()
+                          .putString("api_key", key)
+                          .putString("model_name", model)
+                          .apply()
                       val i = Intent(this, OverlayCoachService::class.java).apply {
                           putExtra("resultCode", res.resultCode)
                           putExtra("data", res.data)
                           putExtra("apiKey", key)
+                          putExtra("modelName", model)
                       }
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
                       Toast.makeText(this, "เปิดปุ่มลอยแล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
@@ -420,7 +484,58 @@ jobs:
                   super.onCreate(savedInstanceState)
                   setContentView(R.layout.activity_main)
                   etApiKey = findViewById(R.id.etApiKey)
-                  etApiKey.setText(getSharedPreferences("md_prefs", Context.MODE_PRIVATE).getString("api_key", ""))
+                  etModelName = findViewById(R.id.etModelName)
+                  tvApiStatus = findViewById(R.id.tvApiStatus)
+
+                  val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
+                  etApiKey.setText(prefs.getString("api_key", ""))
+                  etModelName.setText(prefs.getString("model_name", "gemini-2.5-flash"))
+
+                  findViewById<Button>(R.id.btnConfirmApi).setOnClickListener {
+                      val key = etApiKey.text.toString().trim()
+                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      if (key.isEmpty()) {
+                          tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                          tvApiStatus.text = "กรุณาวาง Gemini API Key ก่อนกดยืนยันครับ"
+                          return@setOnClickListener
+                      }
+                      prefs.edit().putString("api_key", key).putString("model_name", model).apply()
+                      tvApiStatus.setTextColor(Color.parseColor("#F59E0B"))
+                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model ..."
+
+                      thread {
+                          try {
+                              val payload = JSONObject().put("contents", JSONArray().put(
+                                  JSONObject().put("parts", JSONArray().put(JSONObject().put("text", "OK")))
+                              ))
+                              val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key"
+                              val req = Request.Builder().url(url)
+                                  .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                              http.newCall(req).execute().use { resp ->
+                                  runOnUiThread {
+                                      if (resp.isSuccessful) {
+                                          tvApiStatus.setTextColor(Color.parseColor("#10B981"))
+                                          tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model พร้อมใช้งาน"
+                                      } else {
+                                          tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                                          val hint = when (resp.code) {
+                                              404 -> "ไม่พบโมเดลนี้ ลองเปลี่ยนเป็น gemini-2.0-flash"
+                                              400, 403 -> "API Key ไม่ถูกต้องหรือถูกปิดใช้งาน"
+                                              429 -> "โควตาฟรีเต็มชั่วคราว รอสักครู่แล้วลองใหม่"
+                                              else -> "ตรวจสอบเน็ตหรือ API Key"
+                                          }
+                                          tvApiStatus.text = "ไม่ผ่าน (Error ${resp.code}): $hint"
+                                      }
+                                  }
+                              }
+                          } catch (e: Exception) {
+                              runOnUiThread {
+                                  tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                                  tvApiStatus.text = "เชื่อมต่อไม่ได้: ${e.message}"
+                              }
+                          }
+                      }
+                  }
 
                   findViewById<Button>(R.id.btnGrantOverlay).setOnClickListener {
                       if (!Settings.canDrawOverlays(this)) {
@@ -503,6 +618,7 @@ jobs:
               private var bgThread: HandlerThread? = null
               private var bgHandler: Handler? = null
               private var apiKey = ""
+              private var modelName = "gemini-2.5-flash"
               private var isAuto = false
               private var isBusy = false
               private var lastFrameTime = 0L
@@ -518,6 +634,7 @@ jobs:
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                   startFgNotif()
                   apiKey = intent?.getStringExtra("apiKey") ?: ""
+                  modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-2.5-flash" } ?: "gemini-2.5-flash"
                   val code = intent?.getIntExtra("resultCode", 0) ?: 0
                   val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                       intent?.getParcelableExtra("data", Intent::class.java)
@@ -539,7 +656,7 @@ jobs:
                       val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
                       getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
                       val notif = Notification.Builder(this, chId)
-                          .setContentTitle("Master Duel AI Coach v2 กำลังทำงาน")
+                          .setContentTitle("Master Duel AI Coach v2.1 กำลังทำงาน")
                           .setSmallIcon(android.R.drawable.ic_menu_view)
                           .build()
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -602,7 +719,6 @@ jobs:
                       @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
                   }
 
-                  // 1. Touch-through Neon Highlight Layer
                   if (highlightView == null) {
                       highlightView = HighlightOverlayView(this)
                       val hlParams = WindowManager.LayoutParams(
@@ -617,7 +733,6 @@ jobs:
                       wm.addView(highlightView, hlParams)
                   }
 
-                  // 2. Floating Control Panel
                   if (overlayView != null) return
                   overlayView = LayoutInflater.from(this).inflate(R.layout.overlay_coach, null)
                   val params = WindowManager.LayoutParams(
@@ -752,13 +867,13 @@ jobs:
                               ))
                               .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
 
-                          val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey"
+                          val url = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
                           val req = Request.Builder().url(url)
                               .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
                           http.newCall(req).execute().use { resp ->
                               val body = resp.body?.string() ?: ""
                               if (!resp.isSuccessful) {
-                                  mainHandler.post { tvResult.text = "API Error (${resp.code})" }
+                                  mainHandler.post { tvResult.text = "API Error (${resp.code}) [$modelName]" }
                                   return@thread
                               }
                               val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
@@ -776,60 +891,4 @@ jobs:
                                           val box = obj.optJSONArray("box")
                                           if (box != null && box.length() == 4) {
                                               hlList.add(CardHighlight(
-                                                  ymin = box.getDouble(0).toFloat(),
-                                                  xmin = box.getDouble(1).toFloat(),
-                                                  ymax = box.getDouble(2).toFloat(),
-                                                  xmax = box.getDouble(3).toFloat(),
-                                                  color = obj.optString("color", "green"),
-                                                  label = obj.optString("label", "")
-                                              ))
-                                          }
-                                      }
-                                  }
-                                  mainHandler.post {
-                                      tvResult.text = summary.trim()
-                                      highlightView?.setHighlights(hlList)
-                                  }
-                              } catch (_: Exception) {
-                                  mainHandler.post { tvResult.text = cleaned }
-                              }
-                          }
-                      } catch (e: Exception) {
-                          mainHandler.post { tvResult.text = "Error: ${e.message}" }
-                      } finally {
-                          isBusy = false
-                      }
-                  }
-              }
-
-              override fun onDestroy() {
-                  isAuto = false
-                  super.onDestroy()
-                  overlayView?.let { wm.removeView(it) }
-                  highlightView?.let { wm.removeView(it) }
-                  virtualDisplay?.release()
-                  mediaProjection?.stop()
-                  bgThread?.quitSafely()
-              }
-          }
-          EOF
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.5'
-
-      - name: Build Debug APK
-        run: gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: MasterDuel-AI-Coach-v2-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+                                                  ymin =
