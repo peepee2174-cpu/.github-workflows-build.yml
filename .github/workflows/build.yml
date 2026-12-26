@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Generate Android App Source
+      - name: Generate Android App Source (v2 Neon Highlight)
         run: |
           mkdir -p app/src/main/java/com/mdcoach/app app/src/main/res/layout
 
@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 1
-                  versionName "1.1"
+                  versionCode 2
+                  versionName "2.0"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -114,7 +114,7 @@ jobs:
               <TextView
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
-                  android:text="Master Duel AI Coach"
+                  android:text="Master Duel AI Coach v2"
                   android:textColor="#F0F6FC"
                   android:textSize="22sp"
                   android:textStyle="bold"
@@ -122,7 +122,7 @@ jobs:
               <TextView
                   android:layout_width="wrap_content"
                   android:layout_height="wrap_content"
-                  android:text="แปลการ์ด • วิเคราะห์เด็ค • คาดการณ์คอมโบ (เล่นพร้อมเกม)"
+                  android:text="ไฮไลต์แสงตรงการ์ด (กดทะลุได้) • แปล • คาดการณ์"
                   android:textColor="#38BDF8"
                   android:textSize="13sp"
                   android:layout_marginBottom="18dp" />
@@ -171,7 +171,7 @@ jobs:
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:text="วิธีใช้:\n1. วาง Gemini API Key แล้วกดปุ่ม 1 เพื่ออนุญาตทับแอป\n2. กดปุ่ม 2 แล้วเลือก 'แชร์ทั้งหน้าจอ'\n3. เข้าเกม Master Duel แตะปุ่มลอยเพื่อแปลและวิเคราะห์สดได้ทันที (กด '-' เพื่อย่อเป็นปุ่มเล็กไม่บังจอ)"
+                  android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู"
                   android:textColor="#94A3B8"
                   android:textSize="13sp"
                   android:lineSpacingExtra="4dp"
@@ -189,10 +189,10 @@ jobs:
               <!-- Compact Bubble Mode -->
               <Button
                   android:id="@+id/btnBubble"
-                  android:layout_width="54dp"
-                  android:layout_height="54dp"
+                  android:layout_width="52dp"
+                  android:layout_height="52dp"
                   android:text="AI"
-                  android:textSize="14sp"
+                  android:textSize="13sp"
                   android:textStyle="bold"
                   android:backgroundTint="#2563EB"
                   android:textColor="#FFFFFF"
@@ -202,11 +202,11 @@ jobs:
               <!-- Expanded Panel Mode -->
               <LinearLayout
                   android:id="@+id/panelExpanded"
-                  android:layout_width="305dp"
+                  android:layout_width="315dp"
                   android:layout_height="wrap_content"
                   android:orientation="vertical"
-                  android:background="#EB0B0E14"
-                  android:padding="10dp">
+                  android:background="#E60B0E14"
+                  android:padding="8dp">
                   <LinearLayout
                       android:layout_width="match_parent"
                       android:layout_height="wrap_content"
@@ -220,65 +220,196 @@ jobs:
                           android:text="MD Coach"
                           android:textColor="#38BDF8"
                           android:textStyle="bold"
-                          android:textSize="13sp" />
+                          android:textSize="12sp" />
                       <Button
                           android:id="@+id/btnScan"
                           android:layout_width="wrap_content"
-                          android:layout_height="34dp"
-                          android:text="วิเคราะห์"
+                          android:layout_height="32dp"
+                          android:text="สแกน"
                           android:textSize="11sp"
                           android:backgroundTint="#10B981"
                           android:textColor="#FFFFFF"
                           android:minWidth="0dp"
-                          android:paddingHorizontal="8dp" />
+                          android:paddingHorizontal="7dp" />
                       <Button
                           android:id="@+id/btnAuto"
                           android:layout_width="wrap_content"
-                          android:layout_height="34dp"
+                          android:layout_height="32dp"
                           android:text="ออโต้"
                           android:textSize="11sp"
                           android:backgroundTint="#2563EB"
                           android:textColor="#FFFFFF"
                           android:minWidth="0dp"
-                          android:layout_marginStart="4dp"
-                          android:paddingHorizontal="8dp" />
+                          android:layout_marginStart="3dp"
+                          android:paddingHorizontal="7dp" />
+                      <Button
+                          android:id="@+id/btnClear"
+                          android:layout_width="wrap_content"
+                          android:layout_height="32dp"
+                          android:text="ล้าง"
+                          android:textSize="11sp"
+                          android:backgroundTint="#475569"
+                          android:textColor="#FFFFFF"
+                          android:minWidth="0dp"
+                          android:layout_marginStart="3dp"
+                          android:paddingHorizontal="6dp" />
                       <Button
                           android:id="@+id/btnMin"
-                          android:layout_width="32dp"
-                          android:layout_height="34dp"
+                          android:layout_width="28dp"
+                          android:layout_height="32dp"
                           android:text="-"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:backgroundTint="#334155"
                           android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
+                          android:layout_marginStart="3dp"
                           android:padding="0dp" />
                       <Button
                           android:id="@+id/btnClose"
-                          android:layout_width="32dp"
-                          android:layout_height="34dp"
+                          android:layout_width="28dp"
+                          android:layout_height="32dp"
                           android:text="X"
                           android:textSize="11sp"
                           android:backgroundTint="#EF4444"
                           android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
+                          android:layout_marginStart="3dp"
                           android:padding="0dp" />
                   </LinearLayout>
                   <ScrollView
                       android:id="@+id/scrollResult"
                       android:layout_width="match_parent"
-                      android:layout_height="200dp"
-                      android:layout_marginTop="6dp">
+                      android:layout_height="155dp"
+                      android:layout_marginTop="5dp">
                       <TextView
                           android:id="@+id/tvResult"
                           android:layout_width="match_parent"
                           android:layout_height="wrap_content"
-                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'วิเคราะห์' หรือ 'ออโต้' ได้เลย\n(กด '-' เพื่อย่อเป็นปุ่ม AI เล็กๆ ไม่บังจอ)"
+                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'สแกน' แสงนีออนจะขึ้นตรงการ์ดที่แนะนำ (กดทะลุได้เลย)"
                           android:textColor="#F0F6FC"
                           android:textSize="12sp"
                           android:lineSpacingExtra="3dp" />
                   </ScrollView>
               </LinearLayout>
           </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/HighlightOverlayView.kt
+          package com.mdcoach.app
+
+          import android.animation.ValueAnimator
+          import android.content.Context
+          import android.graphics.Canvas
+          import android.graphics.Color
+          import android.graphics.Paint
+          import android.graphics.RectF
+          import android.view.View
+          import android.view.animation.LinearInterpolator
+
+          data class CardHighlight(
+              val ymin: Float,
+              val xmin: Float,
+              val ymax: Float,
+              val xmax: Float,
+              val label: String,
+              val colorHex: Int
+          )
+
+          class HighlightOverlayView(context: Context) : View(context) {
+              private var highlights: List<CardHighlight> = emptyList()
+              private var pulseAlpha = 1f
+
+              private val glowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.STROKE
+              }
+              private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.FILL
+              }
+              private val badgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.FILL
+              }
+              private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  color = Color.WHITE
+                  textSize = 30f
+                  isFakeBoldText = true
+              }
+
+              private val animator = ValueAnimator.ofFloat(0.45f, 1.0f).apply {
+                  duration = 800
+                  repeatMode = ValueAnimator.REVERSE
+                  repeatCount = ValueAnimator.INFINITE
+                  interpolator = LinearInterpolator()
+                  addUpdateListener {
+                      pulseAlpha = it.animatedValue as Float
+                      if (highlights.isNotEmpty()) invalidate()
+                  }
+              }
+
+              fun updateHighlights(items: List<CardHighlight>) {
+                  highlights = items
+                  if (items.isNotEmpty()) {
+                      if (!animator.isStarted) animator.start()
+                  } else {
+                      if (animator.isRunning) animator.cancel()
+                  }
+                  invalidate()
+              }
+
+              fun clear() {
+                  updateHighlights(emptyList())
+              }
+
+              override fun onDetachedFromWindow() {
+                  super.onDetachedFromWindow()
+                  animator.cancel()
+              }
+
+              override fun onDraw(canvas: Canvas) {
+                  super.onDraw(canvas)
+                  if (highlights.isEmpty() || width == 0 || height == 0) return
+
+                  for (h in highlights) {
+                      val left = (h.xmin / 1000f) * width
+                      val top = (h.ymin / 1000f) * height
+                      val right = (h.xmax / 1000f) * width
+                      val bottom = (h.ymax / 1000f) * height
+                      val rect = RectF(left, top, right, bottom)
+                      val r = Color.red(h.colorHex)
+                      val g = Color.green(h.colorHex)
+                      val b = Color.blue(h.colorHex)
+
+                      // Subtle translucent tint inside card
+                      fillPaint.color = Color.argb((38 * pulseAlpha).toInt(), r, g, b)
+                      canvas.drawRoundRect(rect, 18f, 18f, fillPaint)
+
+                      // Outer soft neon glow
+                      glowPaint.color = Color.argb((75 * pulseAlpha).toInt(), r, g, b)
+                      glowPaint.strokeWidth = 20f
+                      canvas.drawRoundRect(rect, 18f, 18f, glowPaint)
+
+                      // Mid neon glow
+                      glowPaint.color = Color.argb((150 * pulseAlpha).toInt(), r, g, b)
+                      glowPaint.strokeWidth = 10f
+                      canvas.drawRoundRect(rect, 18f, 18f, glowPaint)
+
+                      // Crisp neon core border
+                      glowPaint.color = Color.argb(255, r, g, b)
+                      glowPaint.strokeWidth = 4.5f
+                      canvas.drawRoundRect(rect, 18f, 18f, glowPaint)
+
+                      // Action label badge
+                      if (h.label.isNotBlank()) {
+                          val padH = 14f
+                          val textW = textPaint.measureText(h.label)
+                          val badgeH = 42f
+                          val badgeTop = (top - badgeH - 6f).coerceAtLeast(8f)
+                          val badgeLeft = left.coerceIn(8f, (width - textW - padH * 2 - 8f).coerceAtLeast(8f))
+                          val badgeRect = RectF(badgeLeft, badgeTop, badgeLeft + textW + padH * 2, badgeTop + badgeH)
+                          badgeBgPaint.color = Color.argb(230, r, g, b)
+                          canvas.drawRoundRect(badgeRect, 12f, 12f, badgeBgPaint)
+                          canvas.drawText(h.label, badgeLeft + padH, badgeTop + 30f, textPaint)
+                      }
+                  }
+              }
+          }
           EOF
 
           cat << 'EOF' > app/src/main/java/com/mdcoach/app/MainActivity.kt
@@ -364,7 +495,9 @@ jobs:
           import android.content.Intent
           import android.content.pm.ServiceInfo
           import android.content.res.ColorStateList
+          import android.content.res.Configuration
           import android.graphics.Bitmap
+          import android.graphics.Color
           import android.graphics.PixelFormat
           import android.hardware.display.DisplayManager
           import android.hardware.display.VirtualDisplay
@@ -400,6 +533,7 @@ jobs:
           class OverlayCoachService : Service() {
               private lateinit var wm: WindowManager
               private var overlayView: View? = null
+              private var highlightView: HighlightOverlayView? = null
               private var mediaProjection: MediaProjection? = null
               private var virtualDisplay: VirtualDisplay? = null
               private var imageReader: ImageReader? = null
@@ -413,13 +547,14 @@ jobs:
               private val mainHandler = Handler(Looper.getMainLooper())
               private val http = OkHttpClient.Builder()
                   .connectTimeout(20, TimeUnit.SECONDS)
-                  .readTimeout(30, TimeUnit.SECONDS)
+                  .readTimeout(35, TimeUnit.SECONDS)
                   .build()
 
               override fun onBind(intent: Intent?): IBinder? = null
 
               override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
                   startFgNotif()
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
                   apiKey = intent?.getStringExtra("apiKey") ?: ""
                   val code = intent?.getIntExtra("resultCode", 0) ?: 0
                   val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -430,10 +565,25 @@ jobs:
                   if (data != null && mediaProjection == null) {
                       val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
                       mediaProjection = mpm.getMediaProjection(code, data)
-                      setupCapture()
+                      bgThread = HandlerThread("CaptureThread").apply { start() }
+                      bgHandler = Handler(bgThread!!.looper)
+                      mediaProjection?.registerCallback(object : MediaProjection.Callback() {
+                          override fun onStop() { stopSelf() }
+                      }, mainHandler)
+                      rebuildCapture()
                   }
-                  setupOverlay()
+                  setupHighlightOverlay()
+                  setupControlOverlay()
                   return START_NOT_STICKY
+              }
+
+              override fun onConfigurationChanged(newConfig: Configuration) {
+                  super.onConfigurationChanged(newConfig)
+                  highlightView?.clear()
+                  latestJpeg = null
+                  if (mediaProjection != null) {
+                      mainHandler.postDelayed({ rebuildCapture() }, 300)
+                  }
               }
 
               private fun startFgNotif() {
@@ -453,11 +603,13 @@ jobs:
                   }
               }
 
-              private fun setupCapture() {
-                  bgThread = HandlerThread("CaptureThread").apply { start() }
-                  bgHandler = Handler(bgThread!!.looper)
+              private fun rebuildCapture() {
+                  try {
+                      virtualDisplay?.release()
+                      imageReader?.close()
+                  } catch (_: Exception) {}
+
                   val dm = DisplayMetrics()
-                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
                   @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(dm)
                   val w = (dm.widthPixels / 2).coerceAtLeast(360)
                   val h = (dm.heightPixels / 2).coerceAtLeast(360)
@@ -467,7 +619,7 @@ jobs:
                       val img = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
                       try {
                           val now = System.currentTimeMillis()
-                          if (now - lastFrameTime >= 1500) {
+                          if (now - lastFrameTime >= 1200) {
                               lastFrameTime = now
                               val plane = img.planes[0]
                               val rowPad = plane.rowStride - plane.pixelStride * img.width
@@ -475,7 +627,7 @@ jobs:
                               bmp.copyPixelsFromBuffer(plane.buffer)
                               val cropped = Bitmap.createBitmap(bmp, 0, 0, img.width, img.height)
                               val out = ByteArrayOutputStream()
-                              cropped.compress(Bitmap.CompressFormat.JPEG, 75, out)
+                              cropped.compress(Bitmap.CompressFormat.JPEG, 78, out)
                               latestJpeg = out.toByteArray()
                               bmp.recycle()
                               cropped.recycle()
@@ -486,10 +638,6 @@ jobs:
                       }
                   }, bgHandler)
 
-                  mediaProjection?.registerCallback(object : MediaProjection.Callback() {
-                      override fun onStop() { stopSelf() }
-                  }, mainHandler)
-
                   virtualDisplay = mediaProjection?.createVirtualDisplay(
                       "MDCoachCap", w, h, dm.densityDpi,
                       DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
@@ -497,9 +645,27 @@ jobs:
                   )
               }
 
-              private fun setupOverlay() {
+              private fun setupHighlightOverlay() {
+                  if (highlightView != null) return
+                  highlightView = HighlightOverlayView(this)
+                  val params = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.MATCH_PARENT,
+                      WindowManager.LayoutParams.MATCH_PARENT,
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                      else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+                      WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                          WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                          WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                      PixelFormat.TRANSLUCENT
+                  ).apply {
+                      alpha = 0.8f
+                  }
+                  wm.addView(highlightView, params)
+              }
+
+              private fun setupControlOverlay() {
                   if (overlayView != null) return
-                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
                   overlayView = LayoutInflater.from(this).inflate(R.layout.overlay_coach, null)
                   val params = WindowManager.LayoutParams(
                       WindowManager.LayoutParams.WRAP_CONTENT,
@@ -508,7 +674,7 @@ jobs:
                       else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
                       WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                       PixelFormat.TRANSLUCENT
-                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 30; y = 120 }
+                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 90 }
 
                   val tvResult = overlayView!!.findViewById<TextView>(R.id.tvResult)
                   val tvHeader = overlayView!!.findViewById<TextView>(R.id.tvHeader)
@@ -517,7 +683,6 @@ jobs:
                   val btnAuto = overlayView!!.findViewById<Button>(R.id.btnAuto)
                   val btnMin = overlayView!!.findViewById<Button>(R.id.btnMin)
 
-                  // Drag header
                   var ix = 0; var iy = 0; var tx = 0f; var ty = 0f
                   tvHeader.setOnTouchListener { _, e ->
                       when (e.action) {
@@ -532,7 +697,6 @@ jobs:
                       }
                   }
 
-                  // Drag or Tap Bubble (Tap = Expand & Analyze immediately)
                   var bix = 0; var biy = 0; var btx = 0f; var bty = 0f; var moved = false
                   btnBubble.setOnTouchListener { _, e ->
                       when (e.action) {
@@ -569,6 +733,10 @@ jobs:
                       analyzeNow(tvResult)
                   }
 
+                  overlayView!!.findViewById<Button>(R.id.btnClear).setOnClickListener {
+                      highlightView?.clear()
+                  }
+
                   val autoRunner = object : Runnable {
                       override fun run() {
                           if (!isAuto) return
@@ -598,38 +766,99 @@ jobs:
                   if (isBusy) return
                   val bytes = latestJpeg
                   if (bytes == null) {
-                      tvResult.text = "กำลังรอภาพหน้าจอ... ลองแตะเกม 1 ครั้งแล้วกดใหม่ครับ"
+                      tvResult.text = "กำลังรอภาพหน้าจอ... ลองแตะเกม 1 ครั้งแล้วกด 'สแกน' ใหม่ครับ"
                       return
                   }
                   isBusy = true
-                  tvResult.text = "กำลังแปลและวิเคราะห์ด้วย Gemini AI..."
+                  tvResult.text = "กำลังสแกนการ์ดและคำนวณตำแหน่งแสง..."
                   thread {
                       try {
                           val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
-                          val prompt = "คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับ Master 1 วิเคราะห์ภาพหน้าจอเกมนี้แบบสั้นกระชับอ่านไวขณะดูเอล:\n" +
-                              "1. [แปลการ์ด] แปลเอฟเฟกต์การ์ดที่กำลังเปิดอยู่ (ใช้ศัพท์ยูกิมาตรฐาน)\n" +
-                              "2. [ความอันตราย & ขัดไหม] ให้คะแนน 1-10 และบอกว่าควรขัดใบไหน/ปล่อยใบไหน\n" +
-                              "3. [คาดการณ์] คู่แข่งเล่นเด็คอะไร เทิร์นนี้จะทำอะไรต่อ และเราควรแก้เกมยังไง\n" +
-                              "4. [โอกาสชนะ] ประเมินเป็น %"
-                          val payload = JSONObject().put("contents", JSONArray().put(
-                              JSONObject().put("parts", JSONArray()
-                                  .put(JSONObject().put("inline_data", JSONObject()
-                                      .put("mime_type", "image/jpeg").put("data", b64)))
-                                  .put(JSONObject().put("text", prompt))
-                              )
-                          ))
-                          val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$apiKey"
+                          val prompt = """
+                              คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับ Master 1 วิเคราะห์ภาพหน้าจอเกมนี้แล้วตอบกลับเป็น JSON เท่านั้นตามโครงสร้างนี้:
+                              {
+                                "summary": "สรุปสั้นกระชับภาษาไทย 4 บรรทัด:\n• แปลการ์ด: ...\n• แนะนำการเล่น: ...\n• คาดการณ์คู่แข่ง: ...\n• โอกาสชนะ: ...%",
+                                "highlights": [
+                                  {
+                                    "box_2d": [ymin, xmin, ymax, xmax],
+                                    "label": "ป้ายสั้นไม่เกิน 10 ตัวอักษร เช่น ลงใบนี้ หรือ ขัดใบนี้!",
+                                    "color": "green หรือ red หรือ yellow"
+                                  }
+                                ]
+                              }
+                              กฎสำคัญ:
+                              - box_2d คือพิกัด 0 ถึง 1000 ของตัวการ์ดที่แนะนำบนภาพนี้ (เช่น การ์ดในมือเราที่ควรลงให้ใช้สี green, การ์ดคู่แข่งที่ควรขัดให้ใช้สี red, การ์ดที่ควรระวังใช้สี yellow)
+                              - ใส่ highlights สูงสุด 3 ใบที่สำคัญที่สุด หากภาพไม่ใช่กระดานดูเอลให้ส่ง highlights เป็น []
+                          """.trimIndent()
+
+                          val genConfig = JSONObject().put("responseMimeType", "application/json")
+                          val payload = JSONObject()
+                              .put("contents", JSONArray().put(
+                                  JSONObject().put("parts", JSONArray()
+                                      .put(JSONObject().put("inline_data", JSONObject()
+                                          .put("mime_type", "image/jpeg").put("data", b64)))
+                                      .put(JSONObject().put("text", prompt))
+                                  )
+                              ))
+                              .put("generationConfig", genConfig)
+
+                          val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$apiKey"
                           val req = Request.Builder().url(url)
                               .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+
                           http.newCall(req).execute().use { resp ->
                               val body = resp.body?.string() ?: ""
                               if (!resp.isSuccessful) {
                                   mainHandler.post { tvResult.text = "API Error (${resp.code})" }
                                   return@thread
                               }
-                              val text = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
-                                  .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
-                              mainHandler.post { tvResult.text = text.trim() }
+                              val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
+                                  .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
+
+                              val cleanJson = rawText
+                                  .removePrefix("```json")
+                                  .removePrefix("```")
+                                  .removeSuffix("```")
+                                  .trim()
+
+                              try {
+                                  val parsed = JSONObject(cleanJson)
+                                  val summary = parsed.optString("summary", rawText)
+                                  val arr = parsed.optJSONArray("highlights")
+                                  val list = mutableListOf<CardHighlight>()
+                                  if (arr != null) {
+                                      for (i in 0 until arr.length()) {
+                                          val obj = arr.getJSONObject(i)
+                                          val box = obj.optJSONArray("box_2d") ?: continue
+                                          if (box.length() == 4) {
+                                              val colorInt = when (obj.optString("color").lowercase()) {
+                                                  "red" -> Color.parseColor("#FF2E54")
+                                                  "yellow" -> Color.parseColor("#FACC15")
+                                                  else -> Color.parseColor("#00FF94")
+                                              }
+                                              list.add(
+                                                  CardHighlight(
+                                                      ymin = box.getDouble(0).toFloat(),
+                                                      xmin = box.getDouble(1).toFloat(),
+                                                      ymax = box.getDouble(2).toFloat(),
+                                                      xmax = box.getDouble(3).toFloat(),
+                                                      label = obj.optString("label", ""),
+                                                      colorHex = colorInt
+                                                  )
+                                              )
+                                          }
+                                      }
+                                  }
+                                  mainHandler.post {
+                                      tvResult.text = summary
+                                      highlightView?.updateHighlights(list)
+                                  }
+                              } catch (_: Exception) {
+                                  mainHandler.post {
+                                      tvResult.text = rawText
+                                      highlightView?.clear()
+                                  }
+                              }
                           }
                       } catch (e: Exception) {
                           mainHandler.post { tvResult.text = "Error: ${e.message}" }
@@ -642,8 +871,10 @@ jobs:
               override fun onDestroy() {
                   isAuto = false
                   super.onDestroy()
-                  overlayView?.let { wm.removeView(it) }
+                  overlayView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+                  highlightView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
                   virtualDisplay?.release()
+                  imageReader?.close()
                   mediaProjection?.stop()
                   bgThread?.quitSafely()
               }
@@ -667,5 +898,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MasterDuel-AI-Coach-APK
+          name: MasterDuel-AI-Coach-v2-APK
           path: app/build/outputs/apk/debug/app-debug.apk
