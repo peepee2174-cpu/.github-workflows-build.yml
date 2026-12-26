@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 5
-                  versionName "2.3"
+                  versionCode 6
+                  versionName "2.4"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -117,7 +117,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Master Duel AI Coach v2.3"
+                      android:text="Master Duel AI Coach v2.4"
                       android:textColor="#F0F6FC"
                       android:textSize="22sp"
                       android:textStyle="bold"
@@ -125,14 +125,14 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="ส่งคีย์ผ่าน Header (x-goog-api-key) • ไฮไลต์กดทะลุได้"
+                      android:text="เชื่อมต่ออัตโนมัติ 4 โหมด • ไฮไลต์กดทะลุได้"
                       android:textColor="#38BDF8"
                       android:textSize="13sp"
                       android:layout_marginBottom="16dp" />
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Gemini API Key (AIza... หรือ AQ....):"
+                      android:text="Gemini API Key (ใส่คีย์ใหม่ไว้ให้แล้ว):"
                       android:textColor="#94A3B8"
                       android:textSize="13sp" />
                   <EditText
@@ -445,16 +445,29 @@ jobs:
               private lateinit var etApiKey: EditText
               private lateinit var etModelName: EditText
               private lateinit var tvApiStatus: TextView
+              private val defaultApiKey = "AQ.Ab8RN6LuQoDqkfs1fxVIOSn_65a_abAjZ3vk5V2rV9v_Ol5LNQ"
               private val http = OkHttpClient.Builder()
                   .connectTimeout(15, TimeUnit.SECONDS)
                   .readTimeout(20, TimeUnit.SECONDS)
                   .build()
 
-              private fun buildUrl(mode: String, model: String): String {
-                  return if (mode == "vertex") {
-                      "https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent"
-                  } else {
-                      "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+              private fun buildRequest(mode: String, model: String, key: String, payload: String): Request {
+                  val body = payload.toRequestBody("application/json".toMediaType())
+                  return when (mode) {
+                      "studio_header" -> Request.Builder()
+                          .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                          .addHeader("x-goog-api-key", key)
+                          .post(body).build()
+                      "studio_query" -> Request.Builder()
+                          .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key")
+                          .post(body).build()
+                      "vertex_header" -> Request.Builder()
+                          .url("https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent")
+                          .addHeader("x-goog-api-key", key)
+                          .post(body).build()
+                      else -> Request.Builder()
+                          .url("https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=$key")
+                          .post(body).build()
                   }
               }
 
@@ -473,7 +486,7 @@ jobs:
                       val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
                       val key = etApiKey.text.toString().trim()
                       val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
-                      val apiMode = prefs.getString("api_mode", "studio") ?: "studio"
+                      val apiMode = prefs.getString("api_mode", "studio_header") ?: "studio_header"
                       prefs.edit()
                           .putString("api_key", key)
                           .putString("model_name", model)
@@ -501,7 +514,8 @@ jobs:
                   tvApiStatus = findViewById(R.id.tvApiStatus)
 
                   val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
-                  etApiKey.setText(prefs.getString("api_key", ""))
+                  val savedKey = prefs.getString("api_key", "")
+                  etApiKey.setText(if (savedKey.isNullOrBlank()) defaultApiKey else savedKey)
                   etModelName.setText(prefs.getString("model_name", "gemini-2.5-flash"))
 
                   findViewById<Button>(R.id.btnConfirmApi).setOnClickListener {
@@ -514,7 +528,7 @@ jobs:
                       }
                       prefs.edit().putString("api_key", key).putString("model_name", model).apply()
                       tvApiStatus.setTextColor(Color.parseColor("#F59E0B"))
-                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model (Header)..."
+                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model (4 โหมด)..."
 
                       thread {
                           try {
@@ -524,26 +538,24 @@ jobs:
                                       .put("parts", JSONArray().put(JSONObject().put("text", "OK")))
                               )).toString()
 
-                              val modesToTry = listOf("studio", "vertex")
-                              var lastCode = 0
-                              var lastDetail = ""
+                              val modesToTry = listOf("studio_header", "studio_query", "vertex_header", "vertex_query")
                               var successMode: String? = null
+                              var studioErr = ""
+                              var vertexErr = ""
 
                               for (mode in modesToTry) {
-                                  val url = buildUrl(mode, model)
-                                  val req = Request.Builder()
-                                      .url(url)
-                                      .addHeader("x-goog-api-key", key)
-                                      .post(payload.toRequestBody("application/json".toMediaType()))
-                                      .build()
+                                  val req = buildRequest(mode, model, key, payload)
                                   http.newCall(req).execute().use { resp ->
                                       val body = resp.body?.string() ?: ""
-                                      lastCode = resp.code
                                       if (resp.isSuccessful) {
                                           successMode = mode
                                       } else {
-                                          val msg = extractErrorMsg(body)
-                                          if (msg.isNotBlank()) lastDetail = msg
+                                          val msg = extractErrorMsg(body).ifBlank { "HTTP ${resp.code}" }
+                                          if (mode.startsWith("studio") && studioErr.isEmpty()) {
+                                              studioErr = "AI Studio (${resp.code}): $msg"
+                                          } else if (mode.startsWith("vertex") && vertexErr.isEmpty()) {
+                                              vertexErr = "Vertex (${resp.code}): $msg"
+                                          }
                                       }
                                   }
                                   if (successMode != null) break
@@ -552,13 +564,11 @@ jobs:
                               runOnUiThread {
                                   if (successMode != null) {
                                       prefs.edit().putString("api_mode", successMode).apply()
-                                      val label = if (successMode == "vertex") "Vertex AI" else "AI Studio"
                                       tvApiStatus.setTextColor(Color.parseColor("#10B981"))
-                                      tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model ($label) พร้อมใช้งาน"
+                                      tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model ($successMode) พร้อมใช้งาน"
                                   } else {
                                       tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
-                                      val detailText = if (lastDetail.isNotBlank()) "\n$lastDetail" else ""
-                                      tvApiStatus.text = "ไม่ผ่าน (Error $lastCode)$detailText"
+                                      tvApiStatus.text = "ไม่ผ่าน:\n• $studioErr\n• $vertexErr"
                                   }
                               }
                           } catch (e: Exception) {
@@ -652,7 +662,7 @@ jobs:
               private var bgHandler: Handler? = null
               private var apiKey = ""
               private var modelName = "gemini-2.5-flash"
-              private var apiMode = "studio"
+              private var apiMode = "studio_header"
               private var isAuto = false
               private var isBusy = false
               private var lastFrameTime = 0L
@@ -669,7 +679,7 @@ jobs:
                   startFgNotif()
                   apiKey = intent?.getStringExtra("apiKey") ?: ""
                   modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-2.5-flash" } ?: "gemini-2.5-flash"
-                  apiMode = intent?.getStringExtra("apiMode")?.ifBlank { "studio" } ?: "studio"
+                  apiMode = intent?.getStringExtra("apiMode")?.ifBlank { "studio_header" } ?: "studio_header"
                   val code = intent?.getIntExtra("resultCode", 0) ?: 0
                   val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                       intent?.getParcelableExtra("data", Intent::class.java)
@@ -685,13 +695,33 @@ jobs:
                   return START_NOT_STICKY
               }
 
+              private fun buildRequest(mode: String, model: String, key: String, payload: String): Request {
+                  val body = payload.toRequestBody("application/json".toMediaType())
+                  return when (mode) {
+                      "studio_header" -> Request.Builder()
+                          .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+                          .addHeader("x-goog-api-key", key)
+                          .post(body).build()
+                      "studio_query" -> Request.Builder()
+                          .url("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key")
+                          .post(body).build()
+                      "vertex_header" -> Request.Builder()
+                          .url("https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent")
+                          .addHeader("x-goog-api-key", key)
+                          .post(body).build()
+                      else -> Request.Builder()
+                          .url("https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=$key")
+                          .post(body).build()
+                  }
+              }
+
               private fun startFgNotif() {
                   val chId = "md_coach_ch"
                   if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                       val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
                       getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
                       val notif = Notification.Builder(this, chId)
-                          .setContentTitle("Master Duel AI Coach v2.3 กำลังทำงาน")
+                          .setContentTitle("Master Duel AI Coach v2.4 กำลังทำงาน")
                           .setSmallIcon(android.R.drawable.ic_menu_view)
                           .build()
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -904,16 +934,7 @@ jobs:
                               ))
                               .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
 
-                          val url = if (apiMode == "vertex") {
-                              "https://aiplatform.googleapis.com/v1/publishers/google/models/$modelName:generateContent"
-                          } else {
-                              "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
-                          }
-                          val req = Request.Builder()
-                              .url(url)
-                              .addHeader("x-goog-api-key", apiKey)
-                              .post(payload.toString().toRequestBody("application/json".toMediaType()))
-                              .build()
+                          val req = buildRequest(apiMode, modelName, apiKey, payload.toString())
                           http.newCall(req).execute().use { resp ->
                               val body = resp.body?.string() ?: ""
                               if (!resp.isSuccessful) {
@@ -991,5 +1012,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MasterDuel-AI-Coach-v2.3-APK
+          name: MasterDuel-AI-Coach-v2.4-APK
           path: app/build/outputs/apk/debug/app-debug.apk
