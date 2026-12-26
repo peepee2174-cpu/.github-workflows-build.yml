@@ -311,4 +311,647 @@ jobs:
                   </LinearLayout>
                   <ScrollView
                       android:id="@+id/scrollResult"
-                      android:
+                      android:layout_width="match_parent"
+                      android:layout_height="175dp"
+                      android:layout_marginTop="6dp">
+                      <TextView
+                          android:id="@+id/tvResult"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'สแกน' เพื่อแปลและขึ้นกรอบแสงแนะนำ (กดทะลุได้เลย)"
+                          android:textColor="#F0F6FC"
+                          android:textSize="12sp"
+                          android:lineSpacingExtra="3dp" />
+                  </ScrollView>
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/HighlightOverlayView.kt
+          package com.mdcoach.app
+
+          import android.content.Context
+          import android.graphics.Canvas
+          import android.graphics.Color
+          import android.graphics.Paint
+          import android.graphics.RectF
+          import android.view.View
+
+          data class CardHighlight(
+              val ymin: Float,
+              val xmin: Float,
+              val ymax: Float,
+              val xmax: Float,
+              val color: String,
+              val label: String
+          )
+
+          class HighlightOverlayView(context: Context) : View(context) {
+              private var items: List<CardHighlight> = emptyList()
+
+              private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.STROKE
+                  strokeWidth = 8f
+              }
+              private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.FILL
+              }
+              private val labelBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  style = Paint.Style.FILL
+              }
+              private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                  color = Color.WHITE
+                  textSize = 30f
+                  isFakeBoldText = true
+              }
+
+              fun setHighlights(list: List<CardHighlight>) {
+                  items = list
+                  invalidate()
+              }
+
+              fun clear() {
+                  items = emptyList()
+                  invalidate()
+              }
+
+              override fun onDraw(canvas: Canvas) {
+                  super.onDraw(canvas)
+                  val w = width.toFloat()
+                  val h = height.toFloat()
+                  if (w <= 0f || h <= 0f) return
+
+                  for (item in items) {
+                      val baseColor = when (item.color.lowercase()) {
+                          "red" -> Color.parseColor("#EF4444")
+                          "yellow" -> Color.parseColor("#F59E0B")
+                          else -> Color.parseColor("#10B981")
+                      }
+                      val left = (item.xmin / 1000f) * w
+                      val top = (item.ymin / 1000f) * h
+                      val right = (item.xmax / 1000f) * w
+                      val bottom = (item.ymax / 1000f) * h
+                      val rect = RectF(left, top, right, bottom)
+
+                      fillPaint.color = baseColor
+                      fillPaint.alpha = 45
+                      canvas.drawRoundRect(rect, 14f, 14f, fillPaint)
+
+                      strokePaint.color = baseColor
+                      strokePaint.alpha = 240
+                      canvas.drawRoundRect(rect, 14f, 14f, strokePaint)
+
+                      if (item.label.isNotBlank()) {
+                          val tw = textPaint.measureText(item.label)
+                          val bgRect = RectF(left, (top - 42f).coerceAtLeast(8f), left + tw + 20f, (top - 4f).coerceAtLeast(46f))
+                          labelBgPaint.color = baseColor
+                          labelBgPaint.alpha = 230
+                          canvas.drawRoundRect(bgRect, 8f, 8f, labelBgPaint)
+                          canvas.drawText(item.label, bgRect.left + 10f, bgRect.bottom - 10f, textPaint)
+                      }
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/MainActivity.kt
+          package com.mdcoach.app
+
+          import android.app.Activity
+          import android.content.Context
+          import android.content.Intent
+          import android.graphics.Color
+          import android.media.projection.MediaProjectionManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.TextView
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+          import okhttp3.MediaType.Companion.toMediaType
+          import okhttp3.OkHttpClient
+          import okhttp3.Request
+          import okhttp3.RequestBody.Companion.toRequestBody
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.util.concurrent.TimeUnit
+          import kotlin.concurrent.thread
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var etApiKey: EditText
+              private lateinit var etModelName: EditText
+              private lateinit var tvApiStatus: TextView
+              private val http = OkHttpClient.Builder()
+                  .connectTimeout(15, TimeUnit.SECONDS)
+                  .readTimeout(20, TimeUnit.SECONDS)
+                  .build()
+
+              private val projectionLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { res ->
+                  if (res.resultCode == Activity.RESULT_OK && res.data != null) {
+                      val key = etApiKey.text.toString().trim()
+                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      getSharedPreferences("md_prefs", Context.MODE_PRIVATE).edit()
+                          .putString("api_key", key)
+                          .putString("model_name", model)
+                          .apply()
+                      val i = Intent(this, OverlayCoachService::class.java).apply {
+                          putExtra("resultCode", res.resultCode)
+                          putExtra("data", res.data)
+                          putExtra("apiKey", key)
+                          putExtra("modelName", model)
+                      }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+                      Toast.makeText(this, "เปิดปุ่มลอยแล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
+                  } else {
+                      Toast.makeText(this, "กรุณาเลือก 'แชร์ทั้งหน้าจอ' เพื่อใช้งานครับ", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  etApiKey = findViewById(R.id.etApiKey)
+                  etModelName = findViewById(R.id.etModelName)
+                  tvApiStatus = findViewById(R.id.tvApiStatus)
+
+                  val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
+                  etApiKey.setText(prefs.getString("api_key", ""))
+                  etModelName.setText(prefs.getString("model_name", "gemini-2.5-flash"))
+
+                  findViewById<Button>(R.id.btnConfirmApi).setOnClickListener {
+                      val key = etApiKey.text.toString().trim()
+                      val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
+                      if (key.isEmpty()) {
+                          tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                          tvApiStatus.text = "กรุณาวาง API Key ก่อนกดยืนยันครับ"
+                          return@setOnClickListener
+                      }
+                      prefs.edit().putString("api_key", key).putString("model_name", model).apply()
+                      val modeLabel = if (key.startsWith("AQ.")) "Vertex AI" else "AI Studio"
+                      tvApiStatus.setTextColor(Color.parseColor("#F59E0B"))
+                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model ($modeLabel)..."
+
+                      thread {
+                          try {
+                              val payload = JSONObject().put("contents", JSONArray().put(
+                                  JSONObject()
+                                      .put("role", "user")
+                                      .put("parts", JSONArray().put(JSONObject().put("text", "OK")))
+                              ))
+                              val url = if (key.startsWith("AQ.")) {
+                                  "https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=$key"
+                              } else {
+                                  "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key"
+                              }
+                              val req = Request.Builder().url(url)
+                                  .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                              http.newCall(req).execute().use { resp ->
+                                  runOnUiThread {
+                                      if (resp.isSuccessful) {
+                                          tvApiStatus.setTextColor(Color.parseColor("#10B981"))
+                                          tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model ($modeLabel) พร้อมใช้งาน"
+                                      } else {
+                                          tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                                          val hint = when (resp.code) {
+                                              404 -> "ไม่พบโมเดลนี้ ลองเปลี่ยนเป็น gemini-2.0-flash"
+                                              400, 403 -> "API Key ไม่ถูกต้องหรือถูกปิดใช้งาน"
+                                              429 -> "โควตาฟรีเต็มชั่วคราว รอสักครู่แล้วลองใหม่"
+                                              else -> "ตรวจสอบเน็ตหรือ API Key"
+                                          }
+                                          tvApiStatus.text = "ไม่ผ่าน (Error ${resp.code}): $hint"
+                                      }
+                                  }
+                              }
+                          } catch (e: Exception) {
+                              runOnUiThread {
+                                  tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                                  tvApiStatus.text = "เชื่อมต่อไม่ได้: ${e.message}"
+                              }
+                          }
+                      }
+                  }
+
+                  findViewById<Button>(R.id.btnGrantOverlay).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                      } else {
+                          Toast.makeText(this, "อนุญาตแสดงทับแอปเรียบร้อยแล้ว", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+                  findViewById<Button>(R.id.btnStartCoach).setOnClickListener {
+                      val key = etApiKey.text.toString().trim()
+                      if (key.isEmpty()) {
+                          Toast.makeText(this, "กรุณาวาง API Key ก่อนครับ", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      if (!Settings.canDrawOverlays(this)) {
+                          Toast.makeText(this, "กรุณากดปุ่ม 1 เพื่ออนุญาตทับแอปก่อนครับ", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      projectionLauncher.launch(mpm.createScreenCaptureIntent())
+                  }
+                  findViewById<Button>(R.id.btnStopCoach).setOnClickListener {
+                      stopService(Intent(this, OverlayCoachService::class.java))
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/OverlayCoachService.kt
+          package com.mdcoach.app
+
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.content.res.ColorStateList
+          import android.graphics.Bitmap
+          import android.graphics.PixelFormat
+          import android.hardware.display.DisplayManager
+          import android.hardware.display.VirtualDisplay
+          import android.media.ImageReader
+          import android.media.projection.MediaProjection
+          import android.media.projection.MediaProjectionManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.HandlerThread
+          import android.os.IBinder
+          import android.os.Looper
+          import android.util.Base64
+          import android.util.DisplayMetrics
+          import android.view.Gravity
+          import android.view.LayoutInflater
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import android.widget.Button
+          import android.widget.LinearLayout
+          import android.widget.TextView
+          import okhttp3.MediaType.Companion.toMediaType
+          import okhttp3.OkHttpClient
+          import okhttp3.Request
+          import okhttp3.RequestBody.Companion.toRequestBody
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.ByteArrayOutputStream
+          import java.util.concurrent.TimeUnit
+          import kotlin.concurrent.thread
+          import kotlin.math.abs
+
+          class OverlayCoachService : Service() {
+              private lateinit var wm: WindowManager
+              private var overlayView: View? = null
+              private var highlightView: HighlightOverlayView? = null
+              private var mediaProjection: MediaProjection? = null
+              private var virtualDisplay: VirtualDisplay? = null
+              private var imageReader: ImageReader? = null
+              private var bgThread: HandlerThread? = null
+              private var bgHandler: Handler? = null
+              private var apiKey = ""
+              private var modelName = "gemini-2.5-flash"
+              private var isAuto = false
+              private var isBusy = false
+              private var lastFrameTime = 0L
+              @Volatile private var latestJpeg: ByteArray? = null
+              private val mainHandler = Handler(Looper.getMainLooper())
+              private val http = OkHttpClient.Builder()
+                  .connectTimeout(20, TimeUnit.SECONDS)
+                  .readTimeout(35, TimeUnit.SECONDS)
+                  .build()
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  startFgNotif()
+                  apiKey = intent?.getStringExtra("apiKey") ?: ""
+                  modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-2.5-flash" } ?: "gemini-2.5-flash"
+                  val code = intent?.getIntExtra("resultCode", 0) ?: 0
+                  val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      intent?.getParcelableExtra("data", Intent::class.java)
+                  } else {
+                      @Suppress("DEPRECATION") intent?.getParcelableExtra("data")
+                  }
+                  if (data != null && mediaProjection == null) {
+                      val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      mediaProjection = mpm.getMediaProjection(code, data)
+                      setupCapture()
+                  }
+                  setupOverlays()
+                  return START_NOT_STICKY
+              }
+
+              private fun startFgNotif() {
+                  val chId = "md_coach_ch"
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
+                      getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+                      val notif = Notification.Builder(this, chId)
+                          .setContentTitle("Master Duel AI Coach v2.2 กำลังทำงาน")
+                          .setSmallIcon(android.R.drawable.ic_menu_view)
+                          .build()
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          startForeground(1, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                      } else {
+                          startForeground(1, notif)
+                      }
+                  }
+              }
+
+              private fun setupCapture() {
+                  bgThread = HandlerThread("CaptureThread").apply { start() }
+                  bgHandler = Handler(bgThread!!.looper)
+                  val dm = DisplayMetrics()
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(dm)
+                  val w = (dm.widthPixels / 2).coerceAtLeast(360)
+                  val h = (dm.heightPixels / 2).coerceAtLeast(360)
+
+                  imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+                  imageReader?.setOnImageAvailableListener({ reader ->
+                      val img = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                      try {
+                          val now = System.currentTimeMillis()
+                          if (now - lastFrameTime >= 1500) {
+                              lastFrameTime = now
+                              val plane = img.planes[0]
+                              val rowPad = plane.rowStride - plane.pixelStride * img.width
+                              val bmp = Bitmap.createBitmap(img.width + rowPad / plane.pixelStride, img.height, Bitmap.Config.ARGB_8888)
+                              bmp.copyPixelsFromBuffer(plane.buffer)
+                              val cropped = Bitmap.createBitmap(bmp, 0, 0, img.width, img.height)
+                              val out = ByteArrayOutputStream()
+                              cropped.compress(Bitmap.CompressFormat.JPEG, 75, out)
+                              latestJpeg = out.toByteArray()
+                              bmp.recycle()
+                              cropped.recycle()
+                          }
+                      } catch (_: Exception) {
+                      } finally {
+                          img.close()
+                      }
+                  }, bgHandler)
+
+                  mediaProjection?.registerCallback(object : MediaProjection.Callback() {
+                      override fun onStop() { stopSelf() }
+                  }, mainHandler)
+
+                  virtualDisplay = mediaProjection?.createVirtualDisplay(
+                      "MDCoachCap", w, h, dm.densityDpi,
+                      DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                      imageReader?.surface, null, bgHandler
+                  )
+              }
+
+              private fun setupOverlays() {
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  val overlayType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                  } else {
+                      @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+                  }
+
+                  if (highlightView == null) {
+                      highlightView = HighlightOverlayView(this)
+                      val hlParams = WindowManager.LayoutParams(
+                          WindowManager.LayoutParams.MATCH_PARENT,
+                          WindowManager.LayoutParams.MATCH_PARENT,
+                          overlayType,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                              WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                              WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                          PixelFormat.TRANSLUCENT
+                      )
+                      wm.addView(highlightView, hlParams)
+                  }
+
+                  if (overlayView != null) return
+                  overlayView = LayoutInflater.from(this).inflate(R.layout.overlay_coach, null)
+                  val params = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      overlayType,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                      PixelFormat.TRANSLUCENT
+                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 24; y = 90 }
+
+                  val tvResult = overlayView!!.findViewById<TextView>(R.id.tvResult)
+                  val tvHeader = overlayView!!.findViewById<TextView>(R.id.tvHeader)
+                  val panelExpanded = overlayView!!.findViewById<LinearLayout>(R.id.panelExpanded)
+                  val btnBubble = overlayView!!.findViewById<Button>(R.id.btnBubble)
+                  val btnAuto = overlayView!!.findViewById<Button>(R.id.btnAuto)
+                  val btnClear = overlayView!!.findViewById<Button>(R.id.btnClear)
+                  val btnMin = overlayView!!.findViewById<Button>(R.id.btnMin)
+
+                  var ix = 0; var iy = 0; var tx = 0f; var ty = 0f
+                  tvHeader.setOnTouchListener { _, e ->
+                      when (e.action) {
+                          MotionEvent.ACTION_DOWN -> { ix = params.x; iy = params.y; tx = e.rawX; ty = e.rawY; true }
+                          MotionEvent.ACTION_MOVE -> {
+                              params.x = ix + (e.rawX - tx).toInt()
+                              params.y = iy + (e.rawY - ty).toInt()
+                              wm.updateViewLayout(overlayView, params)
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+
+                  var bix = 0; var biy = 0; var btx = 0f; var bty = 0f; var moved = false
+                  btnBubble.setOnTouchListener { _, e ->
+                      when (e.action) {
+                          MotionEvent.ACTION_DOWN -> {
+                              bix = params.x; biy = params.y; btx = e.rawX; bty = e.rawY; moved = false; true
+                          }
+                          MotionEvent.ACTION_MOVE -> {
+                              val dx = (e.rawX - btx).toInt()
+                              val dy = (e.rawY - bty).toInt()
+                              if (abs(dx) > 8 || abs(dy) > 8) moved = true
+                              params.x = bix + dx
+                              params.y = biy + dy
+                              wm.updateViewLayout(overlayView, params)
+                              true
+                          }
+                          MotionEvent.ACTION_UP -> {
+                              if (!moved) {
+                                  btnBubble.visibility = View.GONE
+                                  panelExpanded.visibility = View.VISIBLE
+                                  analyzeNow(tvResult)
+                              }
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+
+                  btnMin.setOnClickListener {
+                      panelExpanded.visibility = View.GONE
+                      btnBubble.visibility = View.VISIBLE
+                  }
+
+                  btnClear.setOnClickListener {
+                      highlightView?.clear()
+                  }
+
+                  overlayView!!.findViewById<Button>(R.id.btnScan).setOnClickListener {
+                      analyzeNow(tvResult)
+                  }
+
+                  val autoRunner = object : Runnable {
+                      override fun run() {
+                          if (!isAuto) return
+                          analyzeNow(tvResult)
+                          mainHandler.postDelayed(this, 6000)
+                      }
+                  }
+
+                  btnAuto.setOnClickListener {
+                      isAuto = !isAuto
+                      if (isAuto) {
+                          btnAuto.text = "หยุด"
+                          btnAuto.backgroundTintList = ColorStateList.valueOf(0xFFF59E0B.toInt())
+                          mainHandler.post(autoRunner)
+                      } else {
+                          btnAuto.text = "ออโต้"
+                          btnAuto.backgroundTintList = ColorStateList.valueOf(0xFF2563EB.toInt())
+                          mainHandler.removeCallbacks(autoRunner)
+                      }
+                  }
+
+                  overlayView!!.findViewById<Button>(R.id.btnClose).setOnClickListener { stopSelf() }
+                  wm.addView(overlayView, params)
+              }
+
+              private fun analyzeNow(tvResult: TextView) {
+                  if (isBusy) return
+                  val bytes = latestJpeg
+                  if (bytes == null) {
+                      tvResult.text = "กำลังรอภาพหน้าจอ... ลองแตะเกม 1 ครั้งแล้วกดสแกนใหม่ครับ"
+                      return
+                  }
+                  isBusy = true
+                  tvResult.text = "กำลังวิเคราะห์และระบุตำแหน่งการ์ด..."
+                  thread {
+                      try {
+                          val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                          val prompt = """
+                              คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับ Master 1
+                              วิเคราะห์ภาพหน้าจอนี้และตอบกลับเป็น JSON เท่านั้นตามรูปแบบนี้:
+                              {
+                                "summary": "1. [แปลการ์ด] แปลเอฟเฟกต์การ์ดที่เปิดอยู่ (ถ้ามี)\n2. [ขัดไหม/อันตราย] คะแนน 1-10 + ใบควรขัด\n3. [คาดการณ์ & แผนเล่น] คู่แข่งเล่นเด็คอะไร ควรเล่นยังไงต่อ\n4. [โอกาสชนะ] XX%",
+                                "highlights": [
+                                  {"box": [ymin, xmin, ymax, xmax], "color": "green", "label": "แนะนำลง"}
+                                ]
+                              }
+                              กติกา highlights:
+                              - พิกัด box คือ [ymin, xmin, ymax, xmax] สเกล 0 ถึง 1000
+                              - color ใช้ "green" (การ์ดแนะนำให้ลง/กด), "red" (การ์ดอันตราย/ควรขัด), "yellow" (จุดที่ควรจับตาดู)
+                              - ใส่ได้ 0 ถึง 3 จุดที่สำคัญที่สุดบนหน้าจอเกม
+                          """.trimIndent()
+
+                          val payload = JSONObject()
+                              .put("contents", JSONArray().put(
+                                  JSONObject()
+                                      .put("role", "user")
+                                      .put("parts", JSONArray()
+                                          .put(JSONObject().put("inline_data", JSONObject()
+                                              .put("mime_type", "image/jpeg").put("data", b64)))
+                                          .put(JSONObject().put("text", prompt))
+                                      )
+                              ))
+                              .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
+
+                          val url = if (apiKey.startsWith("AQ.")) {
+                              "https://aiplatform.googleapis.com/v1/publishers/google/models/$modelName:generateContent?key=$apiKey"
+                          } else {
+                              "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+                          }
+                          val req = Request.Builder().url(url)
+                              .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                          http.newCall(req).execute().use { resp ->
+                              val body = resp.body?.string() ?: ""
+                              if (!resp.isSuccessful) {
+                                  mainHandler.post { tvResult.text = "API Error (${resp.code}) [$modelName]" }
+                                  return@thread
+                              }
+                              val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
+                                  .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+                              val fence = "\u0060\u0060\u0060"
+                              val cleaned = rawText.trim().removePrefix(fence + "json").removePrefix(fence).removeSuffix(fence).trim()
+
+                              try {
+                                  val parsed = JSONObject(cleaned)
+                                  val summary = parsed.optString("summary", cleaned)
+                                  val hlArr = parsed.optJSONArray("highlights")
+                                  val hlList = mutableListOf<CardHighlight>()
+                                  if (hlArr != null) {
+                                      for (i in 0 until hlArr.length()) {
+                                          val obj = hlArr.getJSONObject(i)
+                                          val box = obj.optJSONArray("box")
+                                          if (box != null && box.length() == 4) {
+                                              hlList.add(CardHighlight(
+                                                  ymin = box.getDouble(0).toFloat(),
+                                                  xmin = box.getDouble(1).toFloat(),
+                                                  ymax = box.getDouble(2).toFloat(),
+                                                  xmax = box.getDouble(3).toFloat(),
+                                                  color = obj.optString("color", "green"),
+                                                  label = obj.optString("label", "")
+                                              ))
+                                          }
+                                      }
+                                  }
+                                  mainHandler.post {
+                                      tvResult.text = summary.trim()
+                                      highlightView?.setHighlights(hlList)
+                                  }
+                              } catch (_: Exception) {
+                                  mainHandler.post { tvResult.text = cleaned }
+                              }
+                          }
+                      } catch (e: Exception) {
+                          mainHandler.post { tvResult.text = "Error: ${e.message}" }
+                      } finally {
+                          isBusy = false
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+                  isAuto = false
+                  super.onDestroy()
+                  overlayView?.let { wm.removeView(it) }
+                  highlightView?.let { wm.removeView(it) }
+                  virtualDisplay?.release()
+                  mediaProjection?.stop()
+                  bgThread?.quitSafely()
+              }
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MasterDuel-AI-Coach-v2.2-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
