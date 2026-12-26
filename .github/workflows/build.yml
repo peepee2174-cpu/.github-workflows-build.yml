@@ -57,8 +57,8 @@ jobs:
                   applicationId "com.mdcoach.app"
                   minSdk 26
                   targetSdk 34
-                  versionCode 4
-                  versionName "2.2"
+                  versionCode 5
+                  versionName "2.3"
               }
               buildTypes {
                   release { minifyEnabled false }
@@ -117,7 +117,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="Master Duel AI Coach v2.2"
+                      android:text="Master Duel AI Coach v2.3"
                       android:textColor="#F0F6FC"
                       android:textSize="22sp"
                       android:textStyle="bold"
@@ -125,7 +125,7 @@ jobs:
                   <TextView
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
-                      android:text="รองรับทั้งคีย์ AIza และ AQ. • ไฮไลต์กดทะลุได้"
+                      android:text="ส่งคีย์ผ่าน Header (x-goog-api-key) • ไฮไลต์กดทะลุได้"
                       android:textColor="#38BDF8"
                       android:textSize="13sp"
                       android:layout_marginBottom="16dp" />
@@ -450,21 +450,41 @@ jobs:
                   .readTimeout(20, TimeUnit.SECONDS)
                   .build()
 
+              private fun buildUrl(mode: String, model: String): String {
+                  return if (mode == "vertex") {
+                      "https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent"
+                  } else {
+                      "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent"
+                  }
+              }
+
+              private fun extractErrorMsg(body: String): String {
+                  return try {
+                      JSONObject(body).optJSONObject("error")?.optString("message", "") ?: ""
+                  } catch (_: Exception) {
+                      ""
+                  }
+              }
+
               private val projectionLauncher = registerForActivityResult(
                   ActivityResultContracts.StartActivityForResult()
               ) { res ->
                   if (res.resultCode == Activity.RESULT_OK && res.data != null) {
+                      val prefs = getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
                       val key = etApiKey.text.toString().trim()
                       val model = etModelName.text.toString().trim().ifEmpty { "gemini-2.5-flash" }
-                      getSharedPreferences("md_prefs", Context.MODE_PRIVATE).edit()
+                      val apiMode = prefs.getString("api_mode", "studio") ?: "studio"
+                      prefs.edit()
                           .putString("api_key", key)
                           .putString("model_name", model)
+                          .putString("api_mode", apiMode)
                           .apply()
                       val i = Intent(this, OverlayCoachService::class.java).apply {
                           putExtra("resultCode", res.resultCode)
                           putExtra("data", res.data)
                           putExtra("apiKey", key)
                           putExtra("modelName", model)
+                          putExtra("apiMode", apiMode)
                       }
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
                       Toast.makeText(this, "เปิดปุ่มลอยแล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
@@ -493,9 +513,8 @@ jobs:
                           return@setOnClickListener
                       }
                       prefs.edit().putString("api_key", key).putString("model_name", model).apply()
-                      val modeLabel = if (key.startsWith("AQ.")) "Vertex AI" else "AI Studio"
                       tvApiStatus.setTextColor(Color.parseColor("#F59E0B"))
-                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model ($modeLabel)..."
+                      tvApiStatus.text = "กำลังทดสอบเชื่อมต่อ $model (Header)..."
 
                       thread {
                           try {
@@ -503,29 +522,43 @@ jobs:
                                   JSONObject()
                                       .put("role", "user")
                                       .put("parts", JSONArray().put(JSONObject().put("text", "OK")))
-                              ))
-                              val url = if (key.startsWith("AQ.")) {
-                                  "https://aiplatform.googleapis.com/v1/publishers/google/models/$model:generateContent?key=$key"
-                              } else {
-                                  "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key"
-                              }
-                              val req = Request.Builder().url(url)
-                                  .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
-                              http.newCall(req).execute().use { resp ->
-                                  runOnUiThread {
+                              )).toString()
+
+                              val modesToTry = listOf("studio", "vertex")
+                              var lastCode = 0
+                              var lastDetail = ""
+                              var successMode: String? = null
+
+                              for (mode in modesToTry) {
+                                  val url = buildUrl(mode, model)
+                                  val req = Request.Builder()
+                                      .url(url)
+                                      .addHeader("x-goog-api-key", key)
+                                      .post(payload.toRequestBody("application/json".toMediaType()))
+                                      .build()
+                                  http.newCall(req).execute().use { resp ->
+                                      val body = resp.body?.string() ?: ""
+                                      lastCode = resp.code
                                       if (resp.isSuccessful) {
-                                          tvApiStatus.setTextColor(Color.parseColor("#10B981"))
-                                          tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model ($modeLabel) พร้อมใช้งาน"
+                                          successMode = mode
                                       } else {
-                                          tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
-                                          val hint = when (resp.code) {
-                                              404 -> "ไม่พบโมเดลนี้ ลองเปลี่ยนเป็น gemini-2.0-flash"
-                                              400, 403 -> "API Key ไม่ถูกต้องหรือถูกปิดใช้งาน"
-                                              429 -> "โควตาฟรีเต็มชั่วคราว รอสักครู่แล้วลองใหม่"
-                                              else -> "ตรวจสอบเน็ตหรือ API Key"
-                                          }
-                                          tvApiStatus.text = "ไม่ผ่าน (Error ${resp.code}): $hint"
+                                          val msg = extractErrorMsg(body)
+                                          if (msg.isNotBlank()) lastDetail = msg
                                       }
+                                  }
+                                  if (successMode != null) break
+                              }
+
+                              runOnUiThread {
+                                  if (successMode != null) {
+                                      prefs.edit().putString("api_mode", successMode).apply()
+                                      val label = if (successMode == "vertex") "Vertex AI" else "AI Studio"
+                                      tvApiStatus.setTextColor(Color.parseColor("#10B981"))
+                                      tvApiStatus.text = "ยืนยันสำเร็จ! เชื่อมต่อ $model ($label) พร้อมใช้งาน"
+                                  } else {
+                                      tvApiStatus.setTextColor(Color.parseColor("#EF4444"))
+                                      val detailText = if (lastDetail.isNotBlank()) "\n$lastDetail" else ""
+                                      tvApiStatus.text = "ไม่ผ่าน (Error $lastCode)$detailText"
                                   }
                               }
                           } catch (e: Exception) {
@@ -619,6 +652,7 @@ jobs:
               private var bgHandler: Handler? = null
               private var apiKey = ""
               private var modelName = "gemini-2.5-flash"
+              private var apiMode = "studio"
               private var isAuto = false
               private var isBusy = false
               private var lastFrameTime = 0L
@@ -635,6 +669,7 @@ jobs:
                   startFgNotif()
                   apiKey = intent?.getStringExtra("apiKey") ?: ""
                   modelName = intent?.getStringExtra("modelName")?.ifBlank { "gemini-2.5-flash" } ?: "gemini-2.5-flash"
+                  apiMode = intent?.getStringExtra("apiMode")?.ifBlank { "studio" } ?: "studio"
                   val code = intent?.getIntExtra("resultCode", 0) ?: 0
                   val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                       intent?.getParcelableExtra("data", Intent::class.java)
@@ -656,7 +691,7 @@ jobs:
                       val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
                       getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
                       val notif = Notification.Builder(this, chId)
-                          .setContentTitle("Master Duel AI Coach v2.2 กำลังทำงาน")
+                          .setContentTitle("Master Duel AI Coach v2.3 กำลังทำงาน")
                           .setSmallIcon(android.R.drawable.ic_menu_view)
                           .build()
                       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -869,17 +904,20 @@ jobs:
                               ))
                               .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
 
-                          val url = if (apiKey.startsWith("AQ.")) {
-                              "https://aiplatform.googleapis.com/v1/publishers/google/models/$modelName:generateContent?key=$apiKey"
+                          val url = if (apiMode == "vertex") {
+                              "https://aiplatform.googleapis.com/v1/publishers/google/models/$modelName:generateContent"
                           } else {
-                              "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+                              "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent"
                           }
-                          val req = Request.Builder().url(url)
-                              .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                          val req = Request.Builder()
+                              .url(url)
+                              .addHeader("x-goog-api-key", apiKey)
+                              .post(payload.toString().toRequestBody("application/json".toMediaType()))
+                              .build()
                           http.newCall(req).execute().use { resp ->
                               val body = resp.body?.string() ?: ""
                               if (!resp.isSuccessful) {
-                                  mainHandler.post { tvResult.text = "API Error (${resp.code}) [$modelName]" }
+                                  mainHandler.post { tvResult.text = "API Error (${resp.code}) [$modelName / $apiMode]" }
                                   return@thread
                               }
                               val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
@@ -953,5 +991,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MasterDuel-AI-Coach-v2.2-APK
+          name: MasterDuel-AI-Coach-v2.3-APK
           path: app/build/outputs/apk/debug/app-debug.apk
