@@ -1,0 +1,671 @@
+name: Build MD AI Coach APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Android App Source
+        run: |
+          mkdir -p app/src/main/java/com/mdcoach/app app/src/main/res/layout
+
+          cat << 'EOF' > settings.gradle
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "MasterDuelCoach"
+          include(":app")
+          EOF
+
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+              id 'org.jetbrains.kotlin.android' version '1.9.22' apply false
+          }
+          EOF
+
+          cat << 'EOF' > gradle.properties
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          EOF
+
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+          android {
+              namespace 'com.mdcoach.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.mdcoach.app"
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.1"
+              }
+              buildTypes {
+                  release { minifyEnabled false }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+              kotlinOptions { jvmTarget = '17' }
+          }
+          dependencies {
+              implementation 'androidx.core:core-ktx:1.12.0'
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+              implementation 'com.google.android.material:material:1.11.0'
+              implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+              <application
+                  android:allowBackup="true"
+                  android:label="MD AI Coach"
+                  android:theme="@style/Theme.Material3.Dark.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service
+                      android:name=".OverlayCoachService"
+                      android:enabled="true"
+                      android:exported="false"
+                      android:foregroundServiceType="mediaProjection" />
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/activity_main.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="20dp"
+              android:background="#0B0E14">
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Master Duel AI Coach"
+                  android:textColor="#F0F6FC"
+                  android:textSize="22sp"
+                  android:textStyle="bold"
+                  android:layout_marginBottom="4dp" />
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="แปลการ์ด • วิเคราะห์เด็ค • คาดการณ์คอมโบ (เล่นพร้อมเกม)"
+                  android:textColor="#38BDF8"
+                  android:textSize="13sp"
+                  android:layout_marginBottom="18dp" />
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Gemini API Key:"
+                  android:textColor="#94A3B8"
+                  android:textSize="13sp" />
+              <EditText
+                  android:id="@+id/etApiKey"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp"
+                  android:hint="วาง Gemini API Key ที่นี่..."
+                  android:textColor="#FFFFFF"
+                  android:textColorHint="#64748B"
+                  android:background="#151C28"
+                  android:padding="12dp"
+                  android:inputType="textPassword"
+                  android:layout_marginTop="6dp"
+                  android:layout_marginBottom="16dp" />
+              <Button
+                  android:id="@+id/btnGrantOverlay"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp"
+                  android:text="1. อนุญาตแสดงทับแอปอื่น (Overlay)"
+                  android:backgroundTint="#2563EB"
+                  android:textColor="#FFFFFF"
+                  android:layout_marginBottom="10dp" />
+              <Button
+                  android:id="@+id/btnStartCoach"
+                  android:layout_width="match_parent"
+                  android:layout_height="52dp"
+                  android:text="2. เปิดปุ่มลอย + แชร์ทั้งหน้าจอ"
+                  android:backgroundTint="#10B981"
+                  android:textColor="#FFFFFF"
+                  android:textStyle="bold"
+                  android:layout_marginBottom="10dp" />
+              <Button
+                  android:id="@+id/btnStopCoach"
+                  android:layout_width="match_parent"
+                  android:layout_height="48dp"
+                  android:text="ปิดปุ่มลอย"
+                  android:backgroundTint="#EF4444"
+                  android:textColor="#FFFFFF" />
+              <TextView
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:text="วิธีใช้:\n1. วาง Gemini API Key แล้วกดปุ่ม 1 เพื่ออนุญาตทับแอป\n2. กดปุ่ม 2 แล้วเลือก 'แชร์ทั้งหน้าจอ'\n3. เข้าเกม Master Duel แตะปุ่มลอยเพื่อแปลและวิเคราะห์สดได้ทันที (กด '-' เพื่อย่อเป็นปุ่มเล็กไม่บังจอ)"
+                  android:textColor="#94A3B8"
+                  android:textSize="13sp"
+                  android:lineSpacingExtra="4dp"
+                  android:layout_marginTop="18dp" />
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/res/layout/overlay_coach.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:orientation="vertical">
+
+              <!-- Compact Bubble Mode -->
+              <Button
+                  android:id="@+id/btnBubble"
+                  android:layout_width="54dp"
+                  android:layout_height="54dp"
+                  android:text="AI"
+                  android:textSize="14sp"
+                  android:textStyle="bold"
+                  android:backgroundTint="#2563EB"
+                  android:textColor="#FFFFFF"
+                  android:visibility="gone"
+                  android:padding="0dp" />
+
+              <!-- Expanded Panel Mode -->
+              <LinearLayout
+                  android:id="@+id/panelExpanded"
+                  android:layout_width="305dp"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:background="#EB0B0E14"
+                  android:padding="10dp">
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:orientation="horizontal"
+                      android:gravity="center_vertical">
+                      <TextView
+                          android:id="@+id/tvHeader"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:text="MD Coach"
+                          android:textColor="#38BDF8"
+                          android:textStyle="bold"
+                          android:textSize="13sp" />
+                      <Button
+                          android:id="@+id/btnScan"
+                          android:layout_width="wrap_content"
+                          android:layout_height="34dp"
+                          android:text="วิเคราะห์"
+                          android:textSize="11sp"
+                          android:backgroundTint="#10B981"
+                          android:textColor="#FFFFFF"
+                          android:minWidth="0dp"
+                          android:paddingHorizontal="8dp" />
+                      <Button
+                          android:id="@+id/btnAuto"
+                          android:layout_width="wrap_content"
+                          android:layout_height="34dp"
+                          android:text="ออโต้"
+                          android:textSize="11sp"
+                          android:backgroundTint="#2563EB"
+                          android:textColor="#FFFFFF"
+                          android:minWidth="0dp"
+                          android:layout_marginStart="4dp"
+                          android:paddingHorizontal="8dp" />
+                      <Button
+                          android:id="@+id/btnMin"
+                          android:layout_width="32dp"
+                          android:layout_height="34dp"
+                          android:text="-"
+                          android:textSize="13sp"
+                          android:backgroundTint="#334155"
+                          android:textColor="#FFFFFF"
+                          android:layout_marginStart="4dp"
+                          android:padding="0dp" />
+                      <Button
+                          android:id="@+id/btnClose"
+                          android:layout_width="32dp"
+                          android:layout_height="34dp"
+                          android:text="X"
+                          android:textSize="11sp"
+                          android:backgroundTint="#EF4444"
+                          android:textColor="#FFFFFF"
+                          android:layout_marginStart="4dp"
+                          android:padding="0dp" />
+                  </LinearLayout>
+                  <ScrollView
+                      android:id="@+id/scrollResult"
+                      android:layout_width="match_parent"
+                      android:layout_height="200dp"
+                      android:layout_marginTop="6dp">
+                      <TextView
+                          android:id="@+id/tvResult"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'วิเคราะห์' หรือ 'ออโต้' ได้เลย\n(กด '-' เพื่อย่อเป็นปุ่ม AI เล็กๆ ไม่บังจอ)"
+                          android:textColor="#F0F6FC"
+                          android:textSize="12sp"
+                          android:lineSpacingExtra="3dp" />
+                  </ScrollView>
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/MainActivity.kt
+          package com.mdcoach.app
+
+          import android.app.Activity
+          import android.content.Context
+          import android.content.Intent
+          import android.media.projection.MediaProjectionManager
+          import android.net.Uri
+          import android.os.Build
+          import android.os.Bundle
+          import android.provider.Settings
+          import android.widget.Button
+          import android.widget.EditText
+          import android.widget.Toast
+          import androidx.activity.result.contract.ActivityResultContracts
+          import androidx.appcompat.app.AppCompatActivity
+
+          class MainActivity : AppCompatActivity() {
+              private lateinit var etApiKey: EditText
+
+              private val projectionLauncher = registerForActivityResult(
+                  ActivityResultContracts.StartActivityForResult()
+              ) { res ->
+                  if (res.resultCode == Activity.RESULT_OK && res.data != null) {
+                      val key = etApiKey.text.toString().trim()
+                      getSharedPreferences("md_prefs", Context.MODE_PRIVATE)
+                          .edit().putString("api_key", key).apply()
+                      val i = Intent(this, OverlayCoachService::class.java).apply {
+                          putExtra("resultCode", res.resultCode)
+                          putExtra("data", res.data)
+                          putExtra("apiKey", key)
+                      }
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i) else startService(i)
+                      Toast.makeText(this, "เปิดปุ่มลอยแล้ว! สลับเข้าเกมได้เลย", Toast.LENGTH_SHORT).show()
+                  } else {
+                      Toast.makeText(this, "กรุณาเลือก 'แชร์ทั้งหน้าจอ' เพื่อใช้งานครับ", Toast.LENGTH_SHORT).show()
+                  }
+              }
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  setContentView(R.layout.activity_main)
+                  etApiKey = findViewById(R.id.etApiKey)
+                  etApiKey.setText(getSharedPreferences("md_prefs", Context.MODE_PRIVATE).getString("api_key", ""))
+
+                  findViewById<Button>(R.id.btnGrantOverlay).setOnClickListener {
+                      if (!Settings.canDrawOverlays(this)) {
+                          startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                      } else {
+                          Toast.makeText(this, "อนุญาตแสดงทับแอปเรียบร้อยแล้ว", Toast.LENGTH_SHORT).show()
+                      }
+                  }
+                  findViewById<Button>(R.id.btnStartCoach).setOnClickListener {
+                      val key = etApiKey.text.toString().trim()
+                      if (key.isEmpty()) {
+                          Toast.makeText(this, "กรุณาวาง Gemini API Key ก่อนครับ", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      if (!Settings.canDrawOverlays(this)) {
+                          Toast.makeText(this, "กรุณากดปุ่ม 1 เพื่ออนุญาตทับแอปก่อนครับ", Toast.LENGTH_SHORT).show()
+                          return@setOnClickListener
+                      }
+                      val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      projectionLauncher.launch(mpm.createScreenCaptureIntent())
+                  }
+                  findViewById<Button>(R.id.btnStopCoach).setOnClickListener {
+                      stopService(Intent(this, OverlayCoachService::class.java))
+                  }
+              }
+          }
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/mdcoach/app/OverlayCoachService.kt
+          package com.mdcoach.app
+
+          import android.app.Notification
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.Service
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.ServiceInfo
+          import android.content.res.ColorStateList
+          import android.graphics.Bitmap
+          import android.graphics.PixelFormat
+          import android.hardware.display.DisplayManager
+          import android.hardware.display.VirtualDisplay
+          import android.media.ImageReader
+          import android.media.projection.MediaProjection
+          import android.media.projection.MediaProjectionManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.HandlerThread
+          import android.os.IBinder
+          import android.os.Looper
+          import android.util.Base64
+          import android.util.DisplayMetrics
+          import android.view.Gravity
+          import android.view.LayoutInflater
+          import android.view.MotionEvent
+          import android.view.View
+          import android.view.WindowManager
+          import android.widget.Button
+          import android.widget.LinearLayout
+          import android.widget.TextView
+          import okhttp3.MediaType.Companion.toMediaType
+          import okhttp3.OkHttpClient
+          import okhttp3.Request
+          import okhttp3.RequestBody.Companion.toRequestBody
+          import org.json.JSONArray
+          import org.json.JSONObject
+          import java.io.ByteArrayOutputStream
+          import java.util.concurrent.TimeUnit
+          import kotlin.concurrent.thread
+          import kotlin.math.abs
+
+          class OverlayCoachService : Service() {
+              private lateinit var wm: WindowManager
+              private var overlayView: View? = null
+              private var mediaProjection: MediaProjection? = null
+              private var virtualDisplay: VirtualDisplay? = null
+              private var imageReader: ImageReader? = null
+              private var bgThread: HandlerThread? = null
+              private var bgHandler: Handler? = null
+              private var apiKey = ""
+              private var isAuto = false
+              private var isBusy = false
+              private var lastFrameTime = 0L
+              @Volatile private var latestJpeg: ByteArray? = null
+              private val mainHandler = Handler(Looper.getMainLooper())
+              private val http = OkHttpClient.Builder()
+                  .connectTimeout(20, TimeUnit.SECONDS)
+                  .readTimeout(30, TimeUnit.SECONDS)
+                  .build()
+
+              override fun onBind(intent: Intent?): IBinder? = null
+
+              override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+                  startFgNotif()
+                  apiKey = intent?.getStringExtra("apiKey") ?: ""
+                  val code = intent?.getIntExtra("resultCode", 0) ?: 0
+                  val data = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                      intent?.getParcelableExtra("data", Intent::class.java)
+                  } else {
+                      @Suppress("DEPRECATION") intent?.getParcelableExtra("data")
+                  }
+                  if (data != null && mediaProjection == null) {
+                      val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                      mediaProjection = mpm.getMediaProjection(code, data)
+                      setupCapture()
+                  }
+                  setupOverlay()
+                  return START_NOT_STICKY
+              }
+
+              private fun startFgNotif() {
+                  val chId = "md_coach_ch"
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val ch = NotificationChannel(chId, "MD AI Coach", NotificationManager.IMPORTANCE_LOW)
+                      getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
+                      val notif = Notification.Builder(this, chId)
+                          .setContentTitle("Master Duel AI Coach กำลังทำงาน")
+                          .setSmallIcon(android.R.drawable.ic_menu_view)
+                          .build()
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          startForeground(1, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                      } else {
+                          startForeground(1, notif)
+                      }
+                  }
+              }
+
+              private fun setupCapture() {
+                  bgThread = HandlerThread("CaptureThread").apply { start() }
+                  bgHandler = Handler(bgThread!!.looper)
+                  val dm = DisplayMetrics()
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  @Suppress("DEPRECATION") wm.defaultDisplay.getRealMetrics(dm)
+                  val w = (dm.widthPixels / 2).coerceAtLeast(360)
+                  val h = (dm.heightPixels / 2).coerceAtLeast(360)
+
+                  imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2)
+                  imageReader?.setOnImageAvailableListener({ reader ->
+                      val img = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                      try {
+                          val now = System.currentTimeMillis()
+                          if (now - lastFrameTime >= 1500) {
+                              lastFrameTime = now
+                              val plane = img.planes[0]
+                              val rowPad = plane.rowStride - plane.pixelStride * img.width
+                              val bmp = Bitmap.createBitmap(img.width + rowPad / plane.pixelStride, img.height, Bitmap.Config.ARGB_8888)
+                              bmp.copyPixelsFromBuffer(plane.buffer)
+                              val cropped = Bitmap.createBitmap(bmp, 0, 0, img.width, img.height)
+                              val out = ByteArrayOutputStream()
+                              cropped.compress(Bitmap.CompressFormat.JPEG, 75, out)
+                              latestJpeg = out.toByteArray()
+                              bmp.recycle()
+                              cropped.recycle()
+                          }
+                      } catch (_: Exception) {
+                      } finally {
+                          img.close()
+                      }
+                  }, bgHandler)
+
+                  mediaProjection?.registerCallback(object : MediaProjection.Callback() {
+                      override fun onStop() { stopSelf() }
+                  }, mainHandler)
+
+                  virtualDisplay = mediaProjection?.createVirtualDisplay(
+                      "MDCoachCap", w, h, dm.densityDpi,
+                      DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                      imageReader?.surface, null, bgHandler
+                  )
+              }
+
+              private fun setupOverlay() {
+                  if (overlayView != null) return
+                  wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
+                  overlayView = LayoutInflater.from(this).inflate(R.layout.overlay_coach, null)
+                  val params = WindowManager.LayoutParams(
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      WindowManager.LayoutParams.WRAP_CONTENT,
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                      else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE,
+                      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                      PixelFormat.TRANSLUCENT
+                  ).apply { gravity = Gravity.TOP or Gravity.START; x = 30; y = 120 }
+
+                  val tvResult = overlayView!!.findViewById<TextView>(R.id.tvResult)
+                  val tvHeader = overlayView!!.findViewById<TextView>(R.id.tvHeader)
+                  val panelExpanded = overlayView!!.findViewById<LinearLayout>(R.id.panelExpanded)
+                  val btnBubble = overlayView!!.findViewById<Button>(R.id.btnBubble)
+                  val btnAuto = overlayView!!.findViewById<Button>(R.id.btnAuto)
+                  val btnMin = overlayView!!.findViewById<Button>(R.id.btnMin)
+
+                  // Drag header
+                  var ix = 0; var iy = 0; var tx = 0f; var ty = 0f
+                  tvHeader.setOnTouchListener { _, e ->
+                      when (e.action) {
+                          MotionEvent.ACTION_DOWN -> { ix = params.x; iy = params.y; tx = e.rawX; ty = e.rawY; true }
+                          MotionEvent.ACTION_MOVE -> {
+                              params.x = ix + (e.rawX - tx).toInt()
+                              params.y = iy + (e.rawY - ty).toInt()
+                              wm.updateViewLayout(overlayView, params)
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+
+                  // Drag or Tap Bubble (Tap = Expand & Analyze immediately)
+                  var bix = 0; var biy = 0; var btx = 0f; var bty = 0f; var moved = false
+                  btnBubble.setOnTouchListener { _, e ->
+                      when (e.action) {
+                          MotionEvent.ACTION_DOWN -> {
+                              bix = params.x; biy = params.y; btx = e.rawX; bty = e.rawY; moved = false; true
+                          }
+                          MotionEvent.ACTION_MOVE -> {
+                              val dx = (e.rawX - btx).toInt()
+                              val dy = (e.rawY - bty).toInt()
+                              if (abs(dx) > 8 || abs(dy) > 8) moved = true
+                              params.x = bix + dx
+                              params.y = biy + dy
+                              wm.updateViewLayout(overlayView, params)
+                              true
+                          }
+                          MotionEvent.ACTION_UP -> {
+                              if (!moved) {
+                                  btnBubble.visibility = View.GONE
+                                  panelExpanded.visibility = View.VISIBLE
+                                  analyzeNow(tvResult)
+                              }
+                              true
+                          }
+                          else -> false
+                      }
+                  }
+
+                  btnMin.setOnClickListener {
+                      panelExpanded.visibility = View.GONE
+                      btnBubble.visibility = View.VISIBLE
+                  }
+
+                  overlayView!!.findViewById<Button>(R.id.btnScan).setOnClickListener {
+                      analyzeNow(tvResult)
+                  }
+
+                  val autoRunner = object : Runnable {
+                      override fun run() {
+                          if (!isAuto) return
+                          analyzeNow(tvResult)
+                          mainHandler.postDelayed(this, 6000)
+                      }
+                  }
+
+                  btnAuto.setOnClickListener {
+                      isAuto = !isAuto
+                      if (isAuto) {
+                          btnAuto.text = "หยุด"
+                          btnAuto.backgroundTintList = ColorStateList.valueOf(0xFFF59E0B.toInt())
+                          mainHandler.post(autoRunner)
+                      } else {
+                          btnAuto.text = "ออโต้"
+                          btnAuto.backgroundTintList = ColorStateList.valueOf(0xFF2563EB.toInt())
+                          mainHandler.removeCallbacks(autoRunner)
+                      }
+                  }
+
+                  overlayView!!.findViewById<Button>(R.id.btnClose).setOnClickListener { stopSelf() }
+                  wm.addView(overlayView, params)
+              }
+
+              private fun analyzeNow(tvResult: TextView) {
+                  if (isBusy) return
+                  val bytes = latestJpeg
+                  if (bytes == null) {
+                      tvResult.text = "กำลังรอภาพหน้าจอ... ลองแตะเกม 1 ครั้งแล้วกดใหม่ครับ"
+                      return
+                  }
+                  isBusy = true
+                  tvResult.text = "กำลังแปลและวิเคราะห์ด้วย Gemini AI..."
+                  thread {
+                      try {
+                          val b64 = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                          val prompt = "คุณคือโค้ช Yu-Gi-Oh! Master Duel ระดับ Master 1 วิเคราะห์ภาพหน้าจอเกมนี้แบบสั้นกระชับอ่านไวขณะดูเอล:\n" +
+                              "1. [แปลการ์ด] แปลเอฟเฟกต์การ์ดที่กำลังเปิดอยู่ (ใช้ศัพท์ยูกิมาตรฐาน)\n" +
+                              "2. [ความอันตราย & ขัดไหม] ให้คะแนน 1-10 และบอกว่าควรขัดใบไหน/ปล่อยใบไหน\n" +
+                              "3. [คาดการณ์] คู่แข่งเล่นเด็คอะไร เทิร์นนี้จะทำอะไรต่อ และเราควรแก้เกมยังไง\n" +
+                              "4. [โอกาสชนะ] ประเมินเป็น %"
+                          val payload = JSONObject().put("contents", JSONArray().put(
+                              JSONObject().put("parts", JSONArray()
+                                  .put(JSONObject().put("inline_data", JSONObject()
+                                      .put("mime_type", "image/jpeg").put("data", b64)))
+                                  .put(JSONObject().put("text", prompt))
+                              )
+                          ))
+                          val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$apiKey"
+                          val req = Request.Builder().url(url)
+                              .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
+                          http.newCall(req).execute().use { resp ->
+                              val body = resp.body?.string() ?: ""
+                              if (!resp.isSuccessful) {
+                                  mainHandler.post { tvResult.text = "API Error (${resp.code})" }
+                                  return@thread
+                              }
+                              val text = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
+                                  .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+                              mainHandler.post { tvResult.text = text.trim() }
+                          }
+                      } catch (e: Exception) {
+                          mainHandler.post { tvResult.text = "Error: ${e.message}" }
+                      } finally {
+                          isBusy = false
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+                  isAuto = false
+                  super.onDestroy()
+                  overlayView?.let { wm.removeView(it) }
+                  virtualDisplay?.release()
+                  mediaProjection?.stop()
+                  bgThread?.quitSafely()
+              }
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MasterDuel-AI-Coach-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
