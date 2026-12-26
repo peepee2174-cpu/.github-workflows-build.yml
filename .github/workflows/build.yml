@@ -79,7 +79,7 @@ jobs:
 
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <manifest xmlns:android="[http://schemas.android.com/apk/res/android](http://schemas.android.com/apk/res/android)">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -105,230 +105,46 @@ jobs:
 
           cat << 'EOF' > app/src/main/res/layout/activity_main.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="#0B0E14">
-              <LinearLayout
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:orientation="vertical"
-                  android:padding="20dp">
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Master Duel AI Coach v2.1"
-                      android:textColor="#F0F6FC"
-                      android:textSize="22sp"
-                      android:textStyle="bold"
-                      android:layout_marginBottom="4dp" />
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="ไฮไลต์แสงตรงการ์ด (กดทะลุได้) • แปล • คาดการณ์"
-                      android:textColor="#38BDF8"
-                      android:textSize="13sp"
-                      android:layout_marginBottom="16dp" />
+          <ScrollView android:background="#0B0E14" android:layout_height="match_parent" android:layout_width="match_parent" xmlns:android="[http://schemas.android.com/apk/res/android](http://schemas.android.com/apk/res/android)">
+              <LinearLayout android:layout_height="wrap_content" android:layout_width="match_parent" android:orientation="vertical" android:padding="20dp">
+                  <TextView android:layout_height="wrap_content" android:layout_marginBottom="4dp" android:layout_width="wrap_content" android:text="Master Duel AI Coach v2.1" android:textColor="#F0F6FC" android:textSize="22sp" android:textStyle="bold"/>
+                  <TextView android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_width="wrap_content" android:text="ไฮไลต์แสงตรงการ์ด (กดทะลุได้) • แปล • คาดการณ์" android:textColor="#38BDF8" android:textSize="13sp"/>
 
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Gemini API Key:"
-                      android:textColor="#94A3B8"
-                      android:textSize="13sp" />
-                  <EditText
-                      android:id="@+id/etApiKey"
-                      android:layout_width="match_parent"
-                      android:layout_height="48dp"
-                      android:hint="วาง Gemini API Key ที่นี่..."
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#64748B"
-                      android:background="#151C28"
-                      android:padding="12dp"
-                      android:inputType="textPassword"
-                      android:layout_marginTop="6dp"
-                      android:layout_marginBottom="12dp" />
+                  <TextView android:layout_height="wrap_content" android:layout_width="wrap_content" android:text="Gemini API Key:" android:textColor="#94A3B8" android:textSize="13sp"/>
+                  <EditText android:background="#151C28" android:hint="วาง Gemini API Key ที่นี่..." android:id="@+id/etApiKey" android:inputType="textPassword" android:layout_height="48dp" android:layout_marginBottom="12dp" android:layout_marginTop="6dp" android:layout_width="match_parent" android:padding="12dp" android:textColor="#FFFFFF" android:textColorHint="#64748B"/>
 
-                  <TextView
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="ชื่อโมเดล AI (ค่าเริ่มต้น gemini-2.5-flash):"
-                      android:textColor="#94A3B8"
-                      android:textSize="13sp" />
-                  <EditText
-                      android:id="@+id/etModelName"
-                      android:layout_width="match_parent"
-                      android:layout_height="46dp"
-                      android:text="gemini-2.5-flash"
-                      android:textColor="#FFFFFF"
-                      android:textColorHint="#64748B"
-                      android:background="#151C28"
-                      android:padding="12dp"
-                      android:inputType="text"
-                      android:layout_marginTop="6dp"
-                      android:layout_marginBottom="10dp" />
+                  <TextView android:layout_height="wrap_content" android:layout_width="wrap_content" android:text="ชื่อโมเดล AI (ค่าเริ่มต้น gemini-2.5-flash):" android:textColor="#94A3B8" android:textSize="13sp"/>
+                  <EditText android:background="#151C28" android:id="@+id/etModelName" android:inputType="text" android:layout_height="46dp" android:layout_marginBottom="10dp" android:layout_marginTop="6dp" android:layout_width="match_parent" android:padding="12dp" android:text="gemini-2.5-flash" android:textColor="#FFFFFF" android:textColorHint="#64748B"/>
 
-                  <Button
-                      android:id="@+id/btnConfirmApi"
-                      android:layout_width="match_parent"
-                      android:layout_height="48dp"
-                      android:text="ยืนยันและทดสอบ API"
-                      android:backgroundTint="#0EA5E9"
-                      android:textColor="#FFFFFF"
-                      android:textStyle="bold"
-                      android:layout_marginBottom="6dp" />
+                  <Button android:backgroundTint="#0EA5E9" android:id="@+id/btnConfirmApi" android:layout_height="48dp" android:layout_marginBottom="6dp" android:layout_width="match_parent" android:text="ยืนยันและทดสอบ API" android:textColor="#FFFFFF" android:textStyle="bold"/>
 
-                  <TextView
-                      android:id="@+id/tvApiStatus"
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:text="สถานะ: รอกดยืนยัน API"
-                      android:textColor="#94A3B8"
-                      android:textSize="13sp"
-                      android:layout_marginBottom="16dp" />
+                  <TextView android:id="@+id/tvApiStatus" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:layout_width="match_parent" android:text="สถานะ: รอกดยืนยัน API" android:textColor="#94A3B8" android:textSize="13sp"/>
 
-                  <Button
-                      android:id="@+id/btnGrantOverlay"
-                      android:layout_width="match_parent"
-                      android:layout_height="48dp"
-                      android:text="1. อนุญาตแสดงทับแอปอื่น (Overlay)"
-                      android:backgroundTint="#2563EB"
-                      android:textColor="#FFFFFF"
-                      android:layout_marginBottom="10dp" />
-                  <Button
-                      android:id="@+id/btnStartCoach"
-                      android:layout_width="match_parent"
-                      android:layout_height="52dp"
-                      android:text="2. เปิดปุ่มลอย + แชร์ทั้งหน้าจอ"
-                      android:backgroundTint="#10B981"
-                      android:textColor="#FFFFFF"
-                      android:textStyle="bold"
-                      android:layout_marginBottom="10dp" />
-                  <Button
-                      android:id="@+id/btnStopCoach"
-                      android:layout_width="match_parent"
-                      android:layout_height="48dp"
-                      android:text="ปิดปุ่มลอย"
-                      android:backgroundTint="#EF4444"
-                      android:textColor="#FFFFFF" />
-                  <TextView
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู"
-                      android:textColor="#94A3B8"
-                      android:textSize="13sp"
-                      android:lineSpacingExtra="4dp"
-                      android:layout_marginTop="18dp" />
+                  <Button android:backgroundTint="#2563EB" android:id="@+id/btnGrantOverlay" android:layout_height="48dp" android:layout_marginBottom="10dp" android:layout_width="match_parent" android:text="1. อนุญาตแสดงทับแอปอื่น (Overlay)" android:textColor="#FFFFFF"/>
+                  <Button android:backgroundTint="#10B981" android:id="@+id/btnStartCoach" android:layout_height="52dp" android:layout_marginBottom="10dp" android:layout_width="match_parent" android:text="2. เปิดปุ่มลอย + แชร์ทั้งหน้าจอ" android:textColor="#FFFFFF" android:textStyle="bold"/>
+                  <Button android:backgroundTint="#EF4444" android:id="@+id/btnStopCoach" android:layout_height="48dp" android:layout_width="match_parent" android:text="ปิดปุ่มลอย" android:textColor="#FFFFFF"/>
+                  <TextView android:layout_height="wrap_content" android:layout_marginTop="18dp" android:layout_width="match_parent" android:lineSpacingExtra="4dp" android:text="สีกรอบแสงนีออน (แตะทะลุลงไปเล่นเกมได้ทันที):\n• สีเขียว = การ์ดแนะนำให้ลง / ใช้เอฟเฟกต์\n• สีแดง = การ์ดอันตราย / ควรขัด\n• สีเหลือง = จุดที่ควรจับตาดู" android:textColor="#94A3B8" android:textSize="13sp"/>
               </LinearLayout>
           </ScrollView>
           EOF
 
           cat << 'EOF' > app/src/main/res/layout/overlay_coach.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_width="wrap_content"
-              android:layout_height="wrap_content"
-              android:orientation="vertical">
+          <LinearLayout android:layout_height="wrap_content" android:layout_width="wrap_content" android:orientation="vertical" xmlns:android="[http://schemas.android.com/apk/res/android](http://schemas.android.com/apk/res/android)">
 
-              <Button
-                  android:id="@+id/btnBubble"
-                  android:layout_width="52dp"
-                  android:layout_height="52dp"
-                  android:text="AI"
-                  android:textSize="14sp"
-                  android:textStyle="bold"
-                  android:backgroundTint="#2563EB"
-                  android:textColor="#FFFFFF"
-                  android:visibility="gone"
-                  android:padding="0dp" />
+              <Button android:backgroundTint="#2563EB" android:id="@+id/btnBubble" android:layout_height="52dp" android:layout_width="52dp" android:padding="0dp" android:text="AI" android:textColor="#FFFFFF" android:textSize="14sp" android:textStyle="bold" android:visibility="gone"/>
 
-              <LinearLayout
-                  android:id="@+id/panelExpanded"
-                  android:layout_width="320dp"
-                  android:layout_height="wrap_content"
-                  android:orientation="vertical"
-                  android:background="#E60B0E14"
-                  android:padding="10dp">
-                  <LinearLayout
-                      android:layout_width="match_parent"
-                      android:layout_height="wrap_content"
-                      android:orientation="horizontal"
-                      android:gravity="center_vertical">
-                      <TextView
-                          android:id="@+id/tvHeader"
-                          android:layout_width="0dp"
-                          android:layout_height="wrap_content"
-                          android:layout_weight="1"
-                          android:text="MD Coach"
-                          android:textColor="#38BDF8"
-                          android:textStyle="bold"
-                          android:textSize="13sp" />
-                      <Button
-                          android:id="@+id/btnScan"
-                          android:layout_width="wrap_content"
-                          android:layout_height="32dp"
-                          android:text="สแกน"
-                          android:textSize="11sp"
-                          android:backgroundTint="#10B981"
-                          android:textColor="#FFFFFF"
-                          android:minWidth="0dp"
-                          android:paddingHorizontal="8dp" />
-                      <Button
-                          android:id="@+id/btnAuto"
-                          android:layout_width="wrap_content"
-                          android:layout_height="32dp"
-                          android:text="ออโต้"
-                          android:textSize="11sp"
-                          android:backgroundTint="#2563EB"
-                          android:textColor="#FFFFFF"
-                          android:minWidth="0dp"
-                          android:layout_marginStart="4dp"
-                          android:paddingHorizontal="8dp" />
-                      <Button
-                          android:id="@+id/btnClear"
-                          android:layout_width="wrap_content"
-                          android:layout_height="32dp"
-                          android:text="ล้าง"
-                          android:textSize="11sp"
-                          android:backgroundTint="#475569"
-                          android:textColor="#FFFFFF"
-                          android:minWidth="0dp"
-                          android:layout_marginStart="4dp"
-                          android:paddingHorizontal="7dp" />
-                      <Button
-                          android:id="@+id/btnMin"
-                          android:layout_width="30dp"
-                          android:layout_height="32dp"
-                          android:text="-"
-                          android:textSize="12sp"
-                          android:backgroundTint="#334155"
-                          android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
-                          android:padding="0dp" />
-                      <Button
-                          android:id="@+id/btnClose"
-                          android:layout_width="30dp"
-                          android:layout_height="32dp"
-                          android:text="X"
-                          android:textSize="11sp"
-                          android:backgroundTint="#EF4444"
-                          android:textColor="#FFFFFF"
-                          android:layout_marginStart="4dp"
-                          android:padding="0dp" />
+              <LinearLayout android:background="#E60B0E14" android:id="@+id/panelExpanded" android:layout_height="wrap_content" android:layout_width="320dp" android:orientation="vertical" android:padding="10dp">
+                  <LinearLayout android:gravity="center_vertical" android:layout_height="wrap_content" android:layout_width="match_parent" android:orientation="horizontal">
+                      <TextView android:id="@+id/tvHeader" android:layout_height="wrap_content" android:layout_weight="1" android:layout_width="0dp" android:text="MD Coach" android:textColor="#38BDF8" android:textSize="13sp" android:textStyle="bold"/>
+                      <Button android:backgroundTint="#10B981" android:id="@+id/btnScan" android:layout_height="32dp" android:layout_width="wrap_content" android:minWidth="0dp" android:paddingHorizontal="8dp" android:text="สแกน" android:textColor="#FFFFFF" android:textSize="11sp"/>
+                      <Button android:backgroundTint="#2563EB" android:id="@+id/btnAuto" android:layout_height="32dp" android:layout_marginStart="4dp" android:layout_width="wrap_content" android:minWidth="0dp" android:paddingHorizontal="8dp" android:text="ออโต้" android:textColor="#FFFFFF" android:textSize="11sp"/>
+                      <Button android:backgroundTint="#475569" android:id="@+id/btnClear" android:layout_height="32dp" android:layout_marginStart="4dp" android:layout_width="wrap_content" android:minWidth="0dp" android:paddingHorizontal="7dp" android:text="ล้าง" android:textColor="#FFFFFF" android:textSize="11sp"/>
+                      <Button android:backgroundTint="#334155" android:id="@+id/btnMin" android:layout_height="32dp" android:layout_marginStart="4dp" android:layout_width="30dp" android:padding="0dp" android:text="-" android:textColor="#FFFFFF" android:textSize="12sp"/>
+                      <Button android:backgroundTint="#EF4444" android:id="@+id/btnClose" android:layout_height="32dp" android:layout_marginStart="4dp" android:layout_width="30dp" android:padding="0dp" android:text="X" android:textColor="#FFFFFF" android:textSize="11sp"/>
                   </LinearLayout>
-                  <ScrollView
-                      android:id="@+id/scrollResult"
-                      android:layout_width="match_parent"
-                      android:layout_height="175dp"
-                      android:layout_marginTop="6dp">
-                      <TextView
-                          android:id="@+id/tvResult"
-                          android:layout_width="match_parent"
-                          android:layout_height="wrap_content"
-                          android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'สแกน' เพื่อแปลและขึ้นกรอบแสงแนะนำ (กดทะลุได้เลย)"
-                          android:textColor="#F0F6FC"
-                          android:textSize="12sp"
-                          android:lineSpacingExtra="3dp" />
+                  <ScrollView android:id="@+id/scrollResult" android:layout_height="175dp" android:layout_marginTop="6dp" android:layout_width="match_parent">
+                      <TextView android:id="@+id/tvResult" android:layout_height="wrap_content" android:layout_width="match_parent" android:lineSpacingExtra="3dp" android:text="พร้อมใช้งาน: เข้าเกมแล้วแตะ 'สแกน' เพื่อแปลและขึ้นกรอบแสงแนะนำ (กดทะลุได้เลย)" android:textColor="#F0F6FC" android:textSize="12sp"/>
                   </ScrollView>
               </LinearLayout>
           </LinearLayout>
@@ -508,7 +324,7 @@ jobs:
                               val payload = JSONObject().put("contents", JSONArray().put(
                                   JSONObject().put("parts", JSONArray().put(JSONObject().put("text", "OK")))
                               ))
-                              val url = "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key"
+                              val url = "[https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key](https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key)"
                               val req = Request.Builder().url(url)
                                   .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
                               http.newCall(req).execute().use { resp ->
@@ -867,7 +683,7 @@ jobs:
                               ))
                               .put("generationConfig", JSONObject().put("responseMimeType", "application/json"))
 
-                          val url = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+                          val url = "[https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey](https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey)"
                           val req = Request.Builder().url(url)
                               .post(payload.toString().toRequestBody("application/json".toMediaType())).build()
                           http.newCall(req).execute().use { resp ->
@@ -878,7 +694,8 @@ jobs:
                               }
                               val rawText = JSONObject(body).getJSONArray("candidates").getJSONObject(0)
                                   .getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
-                              val cleaned = rawText.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+                              val fence = "\u0060\u0060\u0060"
+                              val cleaned = rawText.trim().removePrefix(fence + "json").removePrefix(fence).removeSuffix(fence).trim()
 
                               try {
                                   val parsed = JSONObject(cleaned)
@@ -891,4 +708,60 @@ jobs:
                                           val box = obj.optJSONArray("box")
                                           if (box != null && box.length() == 4) {
                                               hlList.add(CardHighlight(
-                                                  ymin =
+                                                  ymin = box.getDouble(0).toFloat(),
+                                                  xmin = box.getDouble(1).toFloat(),
+                                                  ymax = box.getDouble(2).toFloat(),
+                                                  xmax = box.getDouble(3).toFloat(),
+                                                  color = obj.optString("color", "green"),
+                                                  label = obj.optString("label", "")
+                                              ))
+                                          }
+                                      }
+                                  }
+                                  mainHandler.post {
+                                      tvResult.text = summary.trim()
+                                      highlightView?.setHighlights(hlList)
+                                  }
+                              } catch (_: Exception) {
+                                  mainHandler.post { tvResult.text = cleaned }
+                              }
+                          }
+                      } catch (e: Exception) {
+                          mainHandler.post { tvResult.text = "Error: ${e.message}" }
+                      } finally {
+                          isBusy = false
+                      }
+                  }
+              }
+
+              override fun onDestroy() {
+                  isAuto = false
+                  super.onDestroy()
+                  overlayView?.let { wm.removeView(it) }
+                  highlightView?.let { wm.removeView(it) }
+                  virtualDisplay?.release()
+                  mediaProjection?.stop()
+                  bgThread?.quitSafely()
+              }
+          }
+          EOF
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MasterDuel-AI-Coach-v2.1-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
